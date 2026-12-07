@@ -1,0 +1,28 @@
+name: Synthetic benchmark smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - name: Record evidence
+        run: |
+          mkdir -p results
+          rustc +1.97.1 -vV > results/compiler.txt
+          uname -a > results/host.txt
+          lscpu >> results/host.txt
+          git rev-parse HEAD > results/commit.txt
+          cargo +1.97.1 run --release --locked --example fixture_smoke > results/fixture.json
+          python3 -m json.tool results/fixture.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-fixture-evidence
+          path: results/
+          retention-days: 14
