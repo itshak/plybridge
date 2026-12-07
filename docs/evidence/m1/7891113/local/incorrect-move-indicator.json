@@ -1,0 +1,10 @@
+{
+  "commit": "7891113b8b1c3651dba4b77c69a4734bd14e8248",
+  "source_fixture": "99... e4 *",
+  "exit_code": 1,
+  "outcome": "failed",
+  "errors": ["Invalid(\"PGN move indicator 99... does not match expected 1.\")"],
+  "destination_exists": false,
+  "staging_residue": false,
+  "receipt_outcome": "failed"
+}

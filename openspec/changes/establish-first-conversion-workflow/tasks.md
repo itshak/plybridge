@@ -28,3 +28,5 @@
 - [ ] Review M1 exit gate with owner; archive only when real workflow meets scoped acceptance. No stable publication, no full AT certification claim; M5 remains deferred.
 
 Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented scope and available qualification, not complete accessibility certification. Final code 21854c0 passed four native target jobs and Linux desktop smoke. Native dialog, reverse GUI, cancellation/receipt UI, enlarged text/dark appearance and full keyboard workflow are unexecuted runtime checks, explicitly recorded in the guide; physical Windows/macOS interaction and complete AT qualification remain deferred. Owner exit gate remains open; the change is not archived.
+
+Follow-up: upstream numbering validation corrected in pinned d97f754 ([upstream PR](https://github.com/itshak/plybyte/pull/10)); 11 local tests and hosted headless correctness passed. Extended desktop qualification at 7891113 is in progress. Do not treat prior desktop screenshots as evidence of the follow-up candidate.
