@@ -1,0 +1,69 @@
+{
+  "binary_commit": "a9475db",
+  "source_run": 47787154518,
+  "platform": "macOS arm64, Apple Silicon physical desktop",
+  "method": "three serial trials, rotated order; visible CGWindow >150px each dimension; process-tree RSS two seconds after discovery",
+  "samples": {
+    "gpui": [
+      [
+        1132,
+        74880
+      ],
+      [
+        1935,
+        75232
+      ],
+      [
+        2803,
+        74960
+      ]
+    ],
+    "tauri": [
+      [
+        603,
+        105712
+      ],
+      [
+        344,
+        108112
+      ],
+      [
+        2775,
+        108832
+      ]
+    ],
+    "slint": [
+      [
+        1765,
+        107328
+      ],
+      [
+        1247,
+        105584
+      ],
+      [
+        4355,
+        107344
+      ]
+    ],
+    "egui": [
+      [
+        2963,
+        105328
+      ],
+      [
+        1682,
+        106096
+      ],
+      [
+        2846,
+        105520
+      ]
+    ]
+  },
+  "units": [
+    "window_discovery_ms",
+    "process_tree_rss_kib"
+  ],
+  "limitations": "all 12 windows discovered; not frame latency; externally managed helpers excluded; Windows VM present"
+}

@@ -128,7 +128,8 @@ impl Render for Probe {
                     let (display, label) = self.page.preview().square(i);
                     row = row.child(
                         Button::new(("square", i))
-                            .label(label)
+                            .label(display)
+                            .accessibility_label(label)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.page.action(&format!("square:{i}"));
                                 cx.notify();

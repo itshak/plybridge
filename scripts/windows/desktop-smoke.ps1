@@ -175,7 +175,7 @@ try {
         Start-Sleep -Milliseconds 200
         Assert-Foreground
         $tree=Read-Tree
-        $s.state_match=($tree | Where-Object {($_.name -eq $step.expected -or $_.name.StartsWith($step.expected + ', '))} | Measure-Object).Count -gt 0
+        $s.state_match=($tree | Where-Object {($_.name -eq $step.expected -or ([string]$_.name).StartsWith($step.expected + ', '))} | Measure-Object).Count -gt 0
         $s.status_nodes=@($tree | Where-Object {$_.name -match '^(Idle|Running:|Completed:|Cancelled:|Rows |Worker error:)'} | ForEach-Object {$_.name})
       } while (-not $s.state_match -and $actionTimer.ElapsedMilliseconds -lt 10000)
       $s.elapsed_ms=$actionTimer.ElapsedMilliseconds

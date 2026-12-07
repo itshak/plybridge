@@ -1,0 +1,42 @@
+{
+  "gui-egui-ubuntu-24.04-release": {
+    "kind": "xvfb-window-smoke",
+    "status": "passed",
+    "limitations": "Virtual X11/software graphics; no AT, interaction, or physical performance claim.",
+    "window_discovery_ms": 2262,
+    "window_ids": [
+      "4194306"
+    ],
+    "process_tree_rss_kib": 166584
+  },
+  "gui-gpui-ubuntu-24.04-release": {
+    "kind": "xvfb-window-smoke",
+    "status": "passed",
+    "limitations": "Virtual X11/software graphics; no AT, interaction, or physical performance claim.",
+    "window_discovery_ms": 1959,
+    "window_ids": [
+      "2097153"
+    ],
+    "process_tree_rss_kib": 191340
+  },
+  "gui-slint-ubuntu-24.04-release": {
+    "kind": "xvfb-window-smoke",
+    "status": "passed",
+    "limitations": "Virtual X11/software graphics; no AT, interaction, or physical performance claim.",
+    "window_discovery_ms": 3306,
+    "window_ids": [
+      "4194307"
+    ],
+    "process_tree_rss_kib": 175596
+  },
+  "gui-tauri-ubuntu-24.04-release": {
+    "kind": "xvfb-window-smoke",
+    "status": "passed",
+    "limitations": "Virtual X11/software graphics; no AT, interaction, or physical performance claim.",
+    "window_discovery_ms": 1981,
+    "window_ids": [
+      "2097155"
+    ],
+    "process_tree_rss_kib": 434316
+  }
+}

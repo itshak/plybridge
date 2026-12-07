@@ -6,6 +6,12 @@ const grid = document.querySelector("#grid");
 const job = document.querySelector("#job");
 const selection = document.querySelector("#selection");
 let currentView = "games";
+function statusText(node, value) {
+  if (node.textContent !== value) {
+    node.textContent = value;
+    node.setAttribute("aria-label", value);
+  }
+}
 let queue = Promise.resolve(), count = 0, selected = null, running = false, pollPending = false;
 const height = 24, windowSize = 40;
 let displayedStart = -1, displayedCount = -1, displayedSelection = null;
@@ -23,10 +29,10 @@ async function renderPreview(view) {
     document.querySelector("#chart").replaceChildren(...chart.map(([name,value])=>{
       const p=document.createElement("p"); p.textContent=name+": "+value+" units ";
       const meter=document.createElement("meter"); meter.min=0; meter.max=100; meter.value=value;
-      meter.setAttribute("aria-label",name); p.append(meter); return p;
+      meter.setAttribute("aria-label",name+": "+value+" units"); p.append(meter); return p;
     }));
   } else {
-    document.querySelector("#board-description").textContent=description;
+    statusText(document.querySelector("#board-description"),description);
     const board=document.querySelector("#board");
     const oldFocus=document.activeElement?.dataset?.square;
     board.replaceChildren(...squares.map(([display,label],i)=>{
@@ -67,10 +73,10 @@ function navigate(action) {
   queue = queue.then(async () => {
     try {
       const [n, position, label, progress, active, id, view] = await invoke("navigate", {action});
-      if (job.textContent !== progress) job.textContent = progress;
-      if (selection.textContent !== label) selection.textContent = label;
+      statusText(job,progress);
+      statusText(selection,label);
       running = active;
-      if (status.textContent !== n + " logical rows") status.textContent = n + " logical rows";
+      statusText(status,n+" logical rows");
       count = n; selected = id;
       if (view!==currentView || ["flip","position","reset-board"].includes(action) || action.startsWith("square:")) {
         currentView=view; await renderPreview(view);

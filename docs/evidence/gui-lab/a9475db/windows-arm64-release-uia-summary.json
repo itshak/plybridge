@@ -1,0 +1,120 @@
+{
+  "binary_commit": "a9475db",
+  "harness_commit": "3f9aba3",
+  "source_run": 47787154518,
+  "platform": "Windows 11 ARM64 in Parallels on Apple Silicon",
+  "reader": "NVDA already running; UIA and keyboard only, no speech assertions",
+  "steps": [
+    "Next",
+    "Last",
+    "First",
+    "Start work",
+    "Chart preview",
+    "Board preview",
+    "Flip board"
+  ],
+  "candidates": {
+    "gpui": {
+      "sha256": "411F5BBB3A4425F07628EDE7674B3B2A37E6A12556A12A48E2C68EF8376217C8",
+      "matched": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nodes": 118,
+      "role": "focusable DataGrid; 100 DataItem nodes",
+      "window_ms": 670,
+      "observation_ms": [
+        566,
+        427,
+        358,
+        1805,
+        257,
+        303,
+        311
+      ]
+    },
+    "slint": {
+      "sha256": "1FEC44966E9E1048AA1915F17E64B879DAFE2EF3A36E226818DA86AC1D45E032",
+      "matched": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nodes": 67,
+      "role": "Table, not focusable; List",
+      "window_ms": 387,
+      "observation_ms": [
+        362,
+        437,
+        368,
+        1687,
+        284,
+        341,
+        325
+      ]
+    },
+    "egui": {
+      "sha256": "0BC699CBD5E38C8109574BC63D8F1B8CF0ACC96511B2617157940C12C6BEFD7F",
+      "matched": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nodes": 86,
+      "role": "buttons/text/scrollbar; no table role",
+      "window_ms": 387,
+      "observation_ms": [
+        382,
+        422,
+        415,
+        1746,
+        265,
+        320,
+        314
+      ]
+    },
+    "tauri": {
+      "sha256": "62DFC7DDA9782FF6F643C3DFCF7578DA1156AEFDBB95942A79EDE3860509627B",
+      "initial": "foreground guard blocked",
+      "retry_matched": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "nodes": 280,
+      "role": "Table, DataItem, StatusBar",
+      "retry_observation_ms": [
+        947,
+        697,
+        10461,
+        null,
+        10259,
+        10010,
+        null
+      ],
+      "retry_errors": {
+        "Start work": "null-valued expression in harness",
+        "Flip board": "no named focusable button"
+      }
+    }
+  },
+  "keyboard": "Tab First to Previous and Shift+Tab back to First observed on all four (Tauri retry)",
+  "limitations": "one run each and Tauri retry, UIA state not screen reader speech; polling observation not input-to-render latency"
+}

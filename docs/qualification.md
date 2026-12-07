@@ -117,3 +117,38 @@ AllAloud's CI replays recorded JAWS evidence and tests its own runtime;
 it is not a hosted live JAWS instance. This lab uses the same FSAPI
 capture principles in a standalone harness. The current server does
 not expose the reference machine's opendesk executable on PATH.
+
+## Matched release revision a9475db (2026-12-07)
+
+[Run 47787154518](https://github.com/itshak/plybridge/actions/runs/47787154518):
+16/16 builds passed (Linux x64, macOS ARM64, Windows x64, Windows ARM64;
+4 candidates). All Linux release windows launched. Initial AT-SPI missed
+three AccessKit clients because the private bus had not been activated.
+[Artifact recheck 47790276142](https://github.com/itshak/plybridge/actions/runs/47790276142)
+explicitly activated org.a11y.Status on a disposable bus and tested the
+same release binaries, not rebuilt executables. All registered:
+GPUI, Slint, egui each 7/7 accessible action/state assertions; Tauri
+3/7 (navigation succeeded, four expected text states not found).
+This is real AT-SPI API behavior, not Orca speech. The four Tauri states
+need explicit text labels and retest.
+
+Actual macOS ARM64 launch samples, three serial trials per candidate,
+rotating order. Median discovery / application process-tree RSS:
+GPUI 1935 ms / 74960 KiB; Slint 1765 / 107328; egui 2846 / 105520;
+Tauri 603 / 108112. All 12 windows opened. RSS excludes externally
+managed helpers; a running VM and large startup variation limit
+interpretation. No AX trust or VoiceOver speech claim.
+
+Actual native Windows ARM64 UIA/keyboard with preexisting NVDA active:
+GPUI, Slint, egui 7/7 each; Tauri initially foreground-blocked, retry
+2/7 (next and last), with a null-name harness failure and other
+unconfirmed states. All four verified Tab/Shift+Tab focus sequence.
+GPUI exposed a named keyboard-focusable DataGrid and named DataItems
+including complete game row labels; Slint a Table; egui buttons and
+text without a table role; Tauri a Table and status regions.
+The test did not start, stop, reconfigure or capture speech from
+the preexisting reader. Raw local JSON remains on the test desktop;
+public sanitized summaries and bounded synthetic Linux trees are in
+docs/evidence/gui-lab/a9475db. No final framework acceptance: speech,
+table internals, magnification, dialogs, packaging and performance
+under matched interactive workloads still require qualification.
