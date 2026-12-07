@@ -17,14 +17,14 @@
 - [x] Implement inspect, convert and verify CLI; documented options, JSON receipts, exit status and Ctrl-C cancellation.
 - [x] Implement actual GPUI desktop source/destination selection, capability and preview, fidelity and preflight panels.
 - [x] Connect background conversion, progress, cancellation, verification and outcome/receipt display to shared core.
-- [ ] Implement keyboard-first controls, named accessibility elements, meaningful errors and readable layout; capture actual synthetic-fixture application screenshots, not mockups.
-- [ ] Verify CLI and desktop output equivalence.
+- [x] Implement keyboard-first controls, named accessibility elements, meaningful errors and readable layout; capture actual synthetic-fixture application screenshots, not mockups.
+- [x] Verify CLI and desktop output equivalence for the exercised PGN-to-PlyByte workflow; reverse GUI operation remains an owner smoke check (shared core and CLI reverse are qualified).
 
 ## 4. Milestone acceptance
 - [x] Create lawful independent golden fixtures and regression tests for nested annotations, custom starts, malformed inputs, loss policy, cancellation, destination conflicts and verification mismatch.
-- [ ] Run locked fmt, strict Clippy, tests and strict OpenSpec validation.
-- [ ] Run native CLI round trip and builds on Linux x64, Windows x64/ARM64 and macOS ARM64; Linux desktop runtime smoke and targeted physical/VM interaction where available.
-- [ ] Publish exact commit/dependency identities, actual test results, limitations, user instructions and developer-preview acceptance evidence; record blocked checks.
+- [x] Run locked fmt, strict Clippy, tests and strict OpenSpec validation.
+- [x] Run native CLI round trip and builds on Linux x64, Windows x64/ARM64 and macOS ARM64; Linux desktop runtime smoke and targeted physical/VM interaction where available.
+- [x] Publish exact commit/dependency identities, actual test results, limitations, user instructions and developer-preview acceptance evidence; record blocked checks.
 - [ ] Review M1 exit gate with owner; archive only when real workflow meets scoped acceptance. No stable publication, no full AT certification claim; M5 remains deferred.
 
-Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented and locally exercised scope; the first real Linux desktop interaction passed at c6827fd, but latest desktop requalification, full native qualification and owner exit gate remain open.
+Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented scope and available qualification, not complete accessibility certification. Final code 21854c0 passed four native target jobs and Linux desktop smoke. Native dialog, reverse GUI, cancellation/receipt UI, enlarged text/dark appearance and full keyboard workflow are unexecuted runtime checks, explicitly recorded in the guide; physical Windows/macOS interaction and complete AT qualification remain deferred. Owner exit gate remains open; the change is not archived.
