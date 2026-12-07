@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$Binary,
     [Parameter(Mandatory=$true)][string]$Output,
     [ValidateSet('uia','jaws','nvda')][string]$Mode='uia',
+    [switch]$AllowExistingReader,
     [string]$JawsExe='C:\Program Files\Freedom Scientific\JAWS\2027\jfw.exe',
     [string]$NvdaExe='C:\Program Files\NVDA\nvda.exe'
 )
@@ -21,7 +22,7 @@ public static class PlyBridgeWindow {
 $report=[ordered]@{
   mode=$Mode; session=(Get-Process -Id $PID).SessionId; binary=(Split-Path -Leaf $Binary)
   binary_sha256=$null; reader_version=$null; result='blocked'; reason=$null
-  tree=@(); steps=@(); keyboard_traversal=@(); speech_roundtrip=$false; speech_capture='not attempted'
+  existing_readers=@(); tree=@(); steps=@(); keyboard_traversal=@(); speech_roundtrip=$false; speech_capture='not attempted'
 }
 $target=$null; $reader=$null; $clip=$null; $clipSaved=$false; $nvdaLog=$null
 function Assert-Foreground {
@@ -29,14 +30,30 @@ function Assert-Foreground {
   [void][PlyBridgeWindow]::GetWindowThreadProcessId([PlyBridgeWindow]::GetForegroundWindow(),[ref]$owner)
   if ($owner -ne $target.Id) { throw "Foreground is not the launched probe; no input sent" }
 }
-function Read-Tree {
+function Get-ProbeNodes {
   $target.Refresh()
   $root=[System.Windows.Automation.AutomationElement]::FromHandle($target.MainWindowHandle)
-  $nodes=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
-  $rows=@()
-  for ($i=0; $i -lt [Math]::Min($nodes.Count,500); $i++) {
+  $walker=[System.Windows.Automation.TreeWalker]::ControlViewWalker
+  $queue=New-Object 'System.Collections.Generic.Queue[System.Windows.Automation.AutomationElement]'
+  $queue.Enqueue($root)
+  $nodes=New-Object 'System.Collections.Generic.List[System.Windows.Automation.AutomationElement]'
+  while ($queue.Count -gt 0 -and $nodes.Count -lt 500) {
+    $n=$queue.Dequeue()
+    $nodes.Add($n)
     try {
-      $n=$nodes.Item($i)
+      $child=$walker.GetFirstChild($n)
+      while ($child -and ($queue.Count+$nodes.Count) -lt 500) {
+        $queue.Enqueue($child)
+        $child=$walker.GetNextSibling($child)
+      }
+    } catch {}
+  }
+  return ,$nodes
+}
+function Read-Tree {
+  $rows=@()
+  foreach ($n in (Get-ProbeNodes)) {
+    try {
       $rows += [ordered]@{name=$n.Current.Name; role=$n.Current.ControlType.ProgrammaticName
         focusable=$n.Current.IsKeyboardFocusable; focused=$n.Current.HasKeyboardFocus; offscreen=$n.Current.IsOffscreen}
     } catch {}
@@ -45,16 +62,13 @@ function Read-Tree {
 }
 function Focus-Named([string]$Name) {
   Assert-Foreground
-  $root=[System.Windows.Automation.AutomationElement]::FromHandle($target.MainWindowHandle)
-  $condition=New-Object System.Windows.Automation.PropertyCondition(
-    [System.Windows.Automation.AutomationElement]::NameProperty,$Name)
-  $nodes=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,$condition)
   $element=$null
-  for ($i=0; $i -lt $nodes.Count; $i++) {
-    $n=$nodes.Item($i)
-    if ($n.Current.IsKeyboardFocusable -and $n.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button) {
-      $element=$n; break
-    }
+  foreach ($n in (Get-ProbeNodes)) {
+    try {
+      if ($n.Current.Name -eq $Name -and $n.Current.IsKeyboardFocusable -and $n.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button) {
+        $element=$n; break
+      }
+    } catch {}
   }
   if ($null -eq $element) { throw "No keyboard-focusable button named $Name" }
   $element.SetFocus()
@@ -75,7 +89,9 @@ function Capture-Jaws {
 }
 try {
   if ($report.session -eq 0) { throw 'Interactive session required' }
-  if (Get-Process jfw,nvda -ErrorAction SilentlyContinue) { throw 'Screen reader already running; refusing to disturb existing session' }
+  $existing=@(Get-Process jfw,nvda -ErrorAction SilentlyContinue)
+  $report.existing_readers=@($existing | ForEach-Object {$_.ProcessName})
+  if ($existing.Count -and ($Mode -ne 'uia' -or -not $AllowExistingReader)) { throw 'Screen reader already running; refusing to disturb existing session' }
   $Binary=(Resolve-Path -LiteralPath $Binary).Path
   $report.binary_sha256=(Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash
   if ($Mode -eq 'jaws') {
@@ -133,7 +149,10 @@ try {
       @{button='Next'; expected='Synthetic game 21'},
       @{button='Last'; expected='Synthetic game 1000000'},
       @{button='First'; expected='Synthetic game 1'},
-      @{button='Start work'; expected='Completed: 1000000 / 1000000; checksum 500000500000'}
+      @{button='Start work'; expected='Completed: 1000000 / 1000000; checksum 500000500000'},
+      @{button='Chart preview'; expected='Import: 80 units'},
+      @{button='Board preview'; expected='Starting position; White to move. White at bottom. No square selected.'},
+      @{button='Flip board'; expected='Starting position; White to move. Black at bottom. No square selected.'}
   )) {
     $s=[ordered]@{button=$step.button; expected=$step.expected; action='not sent'; state_match=$false; speech=$null; speech_matches_button=$false; speech_error=$null; status_nodes=@(); elapsed_ms=$null; error=$null}
     try {
@@ -156,7 +175,7 @@ try {
         Start-Sleep -Milliseconds 200
         Assert-Foreground
         $tree=Read-Tree
-        $s.state_match=($tree | Where-Object {$_.name -eq $step.expected} | Measure-Object).Count -gt 0
+        $s.state_match=($tree | Where-Object {($_.name -eq $step.expected -or $_.name.StartsWith($step.expected + ', '))} | Measure-Object).Count -gt 0
         $s.status_nodes=@($tree | Where-Object {$_.name -match '^(Idle|Running:|Completed:|Cancelled:|Rows |Worker error:)'} | ForEach-Object {$_.name})
       } while (-not $s.state_match -and $actionTimer.ElapsedMilliseconds -lt 10000)
       $s.elapsed_ms=$actionTimer.ElapsedMilliseconds
@@ -178,5 +197,6 @@ finally {
   if ($clipSaved) {
     try { if ($clip) { [System.Windows.Forms.Clipboard]::SetDataObject($clip,$true) } else { [System.Windows.Forms.Clipboard]::Clear() } } catch {}
   }
+  $report.matched_steps=@($report.steps | Where-Object {$_.state_match}).Count
   $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $Output -Encoding UTF8
 }
