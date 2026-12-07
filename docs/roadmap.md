@@ -82,3 +82,6 @@ explicit limitations. Preserve GPL license and provenance, source
 immutability, bounded resources, cancellation, fidelity and fair
 benchmark disclosure. Use hosted CI for heavy builds and no private
 databases or unapproved distribution.
+
+## Proposed competitive-positioning refinement (pending review)
+See `openspec/changes/refine-converter-product-positioning`. Position as the format-neutral local-first migration, inspection and verification utility, not another chess workstation. Preserve M2 scope. At M7 qualify ScidVault SI3/4 before integration and SI5 separately; at M9 evaluate CBVault-approved writer only. M8 shall compare equivalent driver routes with fidelity and resource metrics. Revisit sequencing only after research and owner approval; this is not a new implementation milestone or release promise.
