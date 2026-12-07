@@ -1,0 +1,120 @@
+plybridge-conversion v0.1.0 (/home/debian/projects/plybridge/crates/conversion)
+├── cbvault v0.5.0
+│   ├── cbvault-chess v0.5.0
+│   │   ├── cbvault-format v0.5.0
+│   │   │   └── memmap2 v0.9.12
+│   │   │       └── libc v0.2.191
+│   │   └── gigachess v0.4.1
+│   │       ├── arrayvec v0.7.9
+│   │       └── rayon v1.12.0
+│   │           ├── either v1.19.0
+│   │           └── rayon-core v1.13.0
+│   │               ├── crossbeam-deque v0.8.8
+│   │               │   ├── crossbeam-epoch v0.9.21
+│   │               │   │   └── crossbeam-utils v0.8.23
+│   │               │   └── crossbeam-utils v0.8.23
+│   │               └── crossbeam-utils v0.8.23
+│   ├── cbvault-format v0.5.0 (*)
+│   ├── chessdb v0.2.0
+│   │   ├── gigachess v0.4.1 (*)
+│   │   ├── serde v1.0.229
+│   │   │   ├── serde_core v1.0.229
+│   │   │   └── serde_derive v1.0.229 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.107
+│   │   │       │   └── unicode-ident v1.0.27
+│   │   │       ├── quote v1.0.47
+│   │   │       │   └── proc-macro2 v1.0.107 (*)
+│   │   │       └── syn v3.0.10
+│   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │   │           ├── quote v1.0.47 (*)
+│   │   │           └── unicode-ident v1.0.27
+│   │   └── unicode-normalization v0.1.26
+│   │       └── tinyvec v1.13.3
+│   ├── gigachess v0.4.1 (*)
+│   ├── rayon v1.12.0 (*)
+│   └── unicode-normalization v0.1.26 (*)
+├── cbvault-format v0.5.0 (*)
+├── plybyte v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│   ├── chessdb v0.2.0 (*)
+│   ├── plybyte-core v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│   │   ├── chessdb v0.2.0 (*)
+│   │   ├── gigachess v0.4.1 (*)
+│   │   └── serde v1.0.229 (*)
+│   └── plybyte-native v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│       ├── bincode v1.3.3
+│       │   └── serde v1.0.229 (*)
+│       ├── chessdb v0.2.0 (*)
+│       ├── getrandom v0.3.4
+│       │   ├── cfg-if v1.0.5
+│       │   └── libc v0.2.191
+│       ├── gigachess v0.4.1 (*)
+│       ├── plybyte-core v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543) (*)
+│       ├── plybyte-heed3 v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│       │   ├── aead v0.5.2
+│       │   │   ├── crypto-common v0.1.7
+│       │   │   │   ├── generic-array v0.14.7
+│       │   │   │   │   ├── serde v1.0.229 (*)
+│       │   │   │   │   └── typenum v1.20.1
+│       │   │   │   │   [build-dependencies]
+│       │   │   │   │   └── version_check v0.9.5
+│       │   │   │   └── typenum v1.20.1
+│       │   │   └── generic-array v0.14.7 (*)
+│       │   ├── bitflags v2.13.2
+│       │   │   └── serde_core v1.0.229
+│       │   ├── byteorder v1.5.1
+│       │   ├── generic-array v0.14.7 (*)
+│       │   ├── heed-traits v0.20.0
+│       │   ├── heed-types v0.21.0
+│       │   │   ├── byteorder v1.5.1
+│       │   │   └── heed-traits v0.20.0
+│       │   ├── libc v0.2.191
+│       │   ├── once_cell v1.21.4
+│       │   ├── page_size v0.6.0
+│       │   │   └── libc v0.2.191
+│       │   ├── plybyte-lmdb-sys v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│       │   │   └── libc v0.2.191
+│       │   │   [build-dependencies]
+│       │   │   └── cc v1.13.0
+│       │   │       ├── find-msvc-tools v0.1.17
+│       │   │       └── shlex v2.0.1
+│       │   └── synchronoise v1.0.1
+│       │       └── crossbeam-queue v0.3.14
+│       │           └── crossbeam-utils v0.8.23
+│       ├── plybyte-index v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543)
+│       │   ├── chessdb v0.2.0 (*)
+│       │   ├── gigachess v0.4.1 (*)
+│       │   ├── miniz_oxide v0.8.9
+│       │   │   └── adler2 v2.0.1
+│       │   ├── plybyte-core v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543) (*)
+│       │   ├── plybyte-heed3 v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543) (*)
+│       │   ├── roaring v0.10.12
+│       │   │   ├── bytemuck v1.25.2
+│       │   │   └── byteorder v1.5.1
+│       │   ├── serde_json v1.0.157
+│       │   │   ├── itoa v1.0.19
+│       │   │   ├── memchr v2.8.4
+│       │   │   ├── serde_core v1.0.229
+│       │   │   └── zmij v1.0.23
+│       │   ├── sha2 v0.10.9
+│       │   │   ├── cfg-if v1.0.5
+│       │   │   ├── cpufeatures v0.2.17
+│       │   │   └── digest v0.10.7
+│       │   │       ├── block-buffer v0.10.4
+│       │   │       │   └── generic-array v0.14.7 (*)
+│       │   │       └── crypto-common v0.1.7 (*)
+│       │   └── unicode-normalization v0.1.26 (*)
+│       ├── plybyte-lmdb-sys v0.3.0 (https://github.com/forceply/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f7543) (*)
+│       ├── serde_json v1.0.157 (*)
+│       └── sha2 v0.10.9 (*)
+├── serde v1.0.229 (*)
+├── serde_json v1.0.157 (*)
+├── sha2 v0.10.9 (*)
+└── tempfile v3.27.0
+    ├── fastrand v2.5.0
+    ├── getrandom v0.4.4
+    │   ├── cfg-if v1.0.5
+    │   └── libc v0.2.191
+    ├── once_cell v1.21.4
+    └── rustix v1.1.6
+        ├── bitflags v2.13.2 (*)
+        └── linux-raw-sys v0.12.1

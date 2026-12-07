@@ -212,7 +212,9 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 &source,
                 format(&source, source_format)?,
                 &destination,
-                output_format(&destination, destination_format)?,
+                destination_format
+                    .map(Into::into)
+                    .map_or_else(|| core::detect(&destination), Ok)?,
                 policy(allow_entity_id_loss),
                 cancel,
             )?;

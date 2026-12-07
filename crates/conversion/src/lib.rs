@@ -585,6 +585,9 @@ pub fn verify(
     policy: Policy,
     cancel: &Cancel,
 ) -> Result<Verification> {
+    if !source_format.conversion_available() || !destination_format.conversion_available() {
+        return Err(fail("ChessBase logical verification is not yet qualified"));
+    }
     if policy != Policy::Strict && destination_format != Format::Pgn {
         return Err(fail("Entity ID loss consent is only valid for PGN output"));
     }

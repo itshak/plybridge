@@ -1,0 +1,58 @@
+{
+  "driver": {
+    "format": "cbh",
+    "id": "cbvault-native",
+    "version": "0.5.0",
+    "read": true,
+    "write": false,
+    "capabilities": [
+      "headers",
+      "moves"
+    ],
+    "limitations": [
+      "Inspection only; neither native conversion route is qualified.",
+      "Native annotation payload coverage and destination fidelity are unknown.",
+      "Record-kind counts are header catalogue counts; only preview records have their mainline decoded. Non-playable records are not converted."
+    ]
+  },
+  "record_count": 2,
+  "preview": [
+    {
+      "ordinal": 1,
+      "white": "Morphy",
+      "black": "Anderssen",
+      "event": "Paris",
+      "result": "WhiteWin",
+      "plies": 3
+    }
+  ],
+  "preview_complete": true,
+  "native_format_revision": 1,
+  "warnings": [
+    "References include inactive records. Native playable annotation frames are checked, but attachments, language fidelity and destination representability are not established. Observed header version is not proof of conversion support."
+  ],
+  "chessbase": {
+    "generation": "classic",
+    "observed_header_version": 1,
+    "family_members": [
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cba",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbc",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbg",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbh",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbp",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbs",
+      "crates/conversion/tests/fixtures/chessbase/classic/classic.cbt"
+    ],
+    "record_kinds": {
+      "game": 1,
+      "guiding_text": 1
+    },
+    "annotation_references": 0,
+    "annotation_payload_coverage": "unknown: no complete native logical annotation traversal",
+    "checked_playable_annotation_frames": 0,
+    "annotation_kinds": {},
+    "archive_members": null,
+    "archive_member_preview": [],
+    "conversion_available": false
+  }
+}
