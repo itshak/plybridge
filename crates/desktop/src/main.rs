@@ -1,0 +1,357 @@
+use gpui_kit::component::button::*;
+use gpui_kit::component::label::Label;
+use gpui_kit::component::table::{Column, DataTable, TableDelegate, TableState};
+use gpui_kit::component::*;
+use gpui_kit::*;
+use plybridge_conversion as core;
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
+#[derive(Default)]
+struct Games(Vec<core::Preview>);
+impl Games {
+    fn cell(&self, row: usize, col: usize) -> String {
+        let Some(r) = self.0.get(row) else {
+            return String::new();
+        };
+        match col {
+            0 => r.ordinal.to_string(),
+            1 => r.white.clone().unwrap_or_else(|| "?".into()),
+            2 => r.black.clone().unwrap_or_else(|| "?".into()),
+            3 => r.event.clone().unwrap_or_else(|| "?".into()),
+            4 => r.result.clone(),
+            5 => r.plies.to_string(),
+            _ => String::new(),
+        }
+    }
+}
+impl TableDelegate for Games {
+    fn columns_count(&self, _: &App) -> usize {
+        6
+    }
+    fn rows_count(&self, _: &App) -> usize {
+        self.0.len()
+    }
+    fn column(&self, column: usize, _: &App) -> Column {
+        let name = ["Game", "White", "Black", "Event", "Result", "Plies"][column];
+        Column::new(name, name).width(px([64., 150., 150., 210., 105., 62.][column]))
+    }
+    fn render_td(
+        &mut self,
+        row: usize,
+        column: usize,
+        _: &mut Window,
+        _: &mut Context<TableState<Self>>,
+    ) -> impl IntoElement {
+        self.cell(row, column)
+    }
+    fn cell_label(&self, row: usize, column: usize, _: &App) -> Option<SharedString> {
+        Some(self.cell(row, column).into())
+    }
+    fn cell_text(&self, row: usize, column: usize, _: &App) -> String {
+        self.cell(row, column)
+    }
+}
+
+enum Finished {
+    Inspection(core::Result<core::Inspection>),
+    Conversion(Box<core::Receipt>),
+}
+#[derive(Default)]
+struct Mailbox {
+    progress: Option<core::Progress>,
+    finished: Option<Finished>,
+}
+struct Workspace {
+    source: Option<PathBuf>,
+    destination: Option<PathBuf>,
+    inspection: Option<core::Inspection>,
+    receipt: Option<core::Receipt>,
+    status: String,
+    policy: core::Policy,
+    cancel: Option<core::Cancel>,
+    table: Entity<TableState<Games>>,
+    scale: u32,
+}
+impl Workspace {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        window.set_window_title("PlyBridge — Convert");
+        let table = cx.new(|cx| TableState::new(Games::default(), window, cx).row_selectable(true));
+        let mut this = Self {
+            source: None,
+            destination: None,
+            inspection: None,
+            receipt: None,
+            status: "Select a local PGN or PlyByte database to begin.".into(),
+            policy: core::Policy::Strict,
+            cancel: None,
+            table,
+            scale: 100,
+        };
+        // Optional local source argument for opening files and reproducible runtime tests.
+        let mut args = std::env::args_os().skip(1);
+        if let Some(source) = args.next() {
+            this.select(PathBuf::from(source), cx);
+            this.destination = args.next().map(PathBuf::from);
+        }
+        this
+    }
+    fn busy(&self) -> bool {
+        self.cancel.is_some()
+    }
+    fn select(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        if self.busy() {
+            return;
+        }
+        self.source = Some(path.clone());
+        self.destination = None;
+        self.inspection = None;
+        self.receipt = None;
+        self.policy = core::Policy::Strict;
+        self.table.update(cx, |t, cx| {
+            t.delegate_mut().0.clear();
+            t.refresh(cx);
+            t.clear_selection(cx);
+        });
+        self.status = "Inspecting source…".into();
+        let cancel = core::Cancel::default();
+        self.cancel = Some(cancel.clone());
+        let mailbox = Arc::new(Mutex::new(Mailbox::default()));
+        let worker = mailbox.clone();
+        std::thread::spawn(move || {
+            let result = core::detect(&path).and_then(|f| core::inspect(&path, f, 40, &cancel));
+            worker.lock().expect("mailbox").finished = Some(Finished::Inspection(result));
+        });
+        self.poll(mailbox, cx);
+    }
+    fn preflight(&self) -> core::Result<core::Plan> {
+        let failure = || core::Failure {
+            message: "Choose an inspected source and a new destination.".into(),
+            cancelled: false,
+        };
+        let source = self.source.as_ref().ok_or_else(failure)?;
+        let destination = self.destination.as_ref().ok_or_else(failure)?;
+        let format = self.inspection.as_ref().ok_or_else(failure)?.driver.format;
+        core::plan(source, format, destination, format.other(), self.policy)
+    }
+    fn start(&mut self, cx: &mut Context<Self>) {
+        if self.busy() {
+            return;
+        }
+        let plan = match self.preflight() {
+            Ok(p) => p,
+            Err(e) => {
+                self.status = e.to_string();
+                cx.notify();
+                return;
+            }
+        };
+        self.receipt = None;
+        self.status = "Starting conversion…".into();
+        let cancel = core::Cancel::default();
+        self.cancel = Some(cancel.clone());
+        let mailbox = Arc::new(Mutex::new(Mailbox::default()));
+        let worker = mailbox.clone();
+        std::thread::spawn(move || {
+            let receipt = core::execute(plan, &cancel, |p| {
+                worker.lock().expect("mailbox").progress = Some(p)
+            });
+            worker.lock().expect("mailbox").finished =
+                Some(Finished::Conversion(Box::new(receipt)));
+        });
+        self.poll(mailbox, cx);
+    }
+    fn poll(&self, mailbox: Arc<Mutex<Mailbox>>, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(100))
+                    .await;
+                let (progress, finished) = {
+                    let mut m = mailbox.lock().expect("mailbox");
+                    (m.progress.take(), m.finished.take())
+                };
+                let done = finished.is_some();
+                let result = this.update(cx, |this, cx| {
+                    if let Some(p) = progress {
+                        this.status = format!("{:?}: {} records", p.phase, p.records);
+                    }
+                    if let Some(done) = finished {
+                        this.cancel = None;
+                        match done {
+                            Finished::Inspection(Ok(info)) => {
+                                this.status = "Source inspected. Choose a new destination.".into();
+                                this.table.update(cx, |t, cx| {
+                                    t.delegate_mut().0 = info.preview.clone();
+                                    t.refresh(cx);
+                                });
+                                this.inspection = Some(info);
+                            }
+                            Finished::Inspection(Err(e)) => {
+                                this.status = format!("Inspection failed: {e}")
+                            }
+                            Finished::Conversion(receipt) => {
+                                this.status = format!(
+                                    "{:?}: {} records; verification {}; {} lost fields.",
+                                    receipt.outcome,
+                                    receipt.written_records,
+                                    if receipt.verification.as_ref().is_some_and(|v| v.equal) {
+                                        "passed"
+                                    } else {
+                                        "not passed"
+                                    },
+                                    receipt.losses.fields
+                                );
+                                this.receipt = Some(*receipt);
+                            }
+                        }
+                    }
+                    cx.notify();
+                });
+                if done || result.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+}
+impl Render for Workspace {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let busy = self.busy();
+        let source_label = self
+            .source
+            .as_ref()
+            .map_or("No source selected".into(), |p| p.display().to_string());
+        let dest_label = self
+            .destination
+            .as_ref()
+            .map_or("No destination selected".into(), |p| {
+                p.display().to_string()
+            });
+        let source_info =
+            self.inspection
+                .as_ref()
+                .map_or("Format and driver not yet identified".into(), |i| {
+                    format!(
+                        "{}  •  {}  •  {} records",
+                        i.driver.id,
+                        i.driver.version,
+                        i.record_count
+                            .map_or("not counted".into(), |n| n.to_string())
+                    )
+                });
+        let destination_info = self
+            .inspection
+            .as_ref()
+            .map_or("Choose a source first".into(), |i| {
+                format!("Output: {}", i.driver.format.other().extension())
+            });
+        let can_loss = self
+            .inspection
+            .as_ref()
+            .is_some_and(|i| i.driver.format == core::Format::PlyByte);
+        let mut details = div().v_flex().gap_1();
+        if let Some(i) = &self.inspection {
+            for message in i.driver.limitations.iter().chain(&i.warnings) {
+                details = details.child(Label::new(message.clone()));
+            }
+        }
+        if let Some(r) = &self.receipt {
+            for message in r.errors.iter().chain(&r.warnings).chain(&r.losses.examples) {
+                details = details.child(Label::new(message.clone()));
+            }
+            if let Some(residue) = &r.staging_residue {
+                details = details.child(Label::new(format!(
+                    "Staging residue: {}",
+                    residue.display()
+                )));
+            }
+        }
+        let mut actions = div().h_flex().gap_2();
+        if busy {
+            actions = actions.child(Button::new("cancel").label("Cancel operation").on_click(
+                cx.listener(|this, _, _, cx| {
+                    if let Some(c) = &this.cancel {
+                        c.cancel();
+                        this.status = "Cancellation requested…".into();
+                        cx.notify();
+                    }
+                }),
+            ));
+        } else {
+            actions = actions.child(
+                Button::new("convert")
+                    .label("Start conversion")
+                    .primary()
+                    .disabled(self.inspection.is_none() || self.destination.is_none())
+                    .on_click(cx.listener(|this, _, _, cx| this.start(cx))),
+            );
+        }
+        if self.receipt.is_some() && !busy {
+            actions = actions.child(Button::new("receipt").label("Export receipt").on_click(
+                cx.listener(|this, _, _, cx| {
+                    if let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("conversion-receipt.json")
+                        .save_file()
+                    {
+                        if let Some(receipt) = &this.receipt {
+                            this.status = match core::export_receipt(&path, receipt) {
+                                Ok(()) => "Receipt exported.".into(),
+                                Err(e) => format!("Receipt export failed: {e}"),
+                            };
+                            cx.notify();
+                        }
+                    }
+                }),
+            ));
+        }
+        div().v_flex().size_full().p_5().gap_3()
+            .child(div().h_flex().justify_between().items_center()
+                .child(div().text_xl().child("PlyBridge"))
+                .child(div().h_flex().gap_2()
+                    .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.scale = this.scale.saturating_sub(25).max(100); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))
+                    .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.scale = (this.scale + 25).min(200); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))))
+            .child(Label::new("Convert chess databases locally • Verify before publishing"))
+            .child(div().v_flex().gap_1()
+                .child(div().h_flex().gap_3().items_center().child(Label::new("1. Source")).child(Button::new("source").label("Open source…").disabled(busy).on_click(cx.listener(|this, _, _, cx| {
+                    if let Some(path) = rfd::FileDialog::new().add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file() { this.select(path, cx); }
+                }))))
+                .child(Label::new(source_label)).child(Label::new(source_info)))
+            .child(div().flex_1().min_h_0().child(DataTable::new(&self.table).accessibility_label("Source game preview").stripe(true)))
+            .child(div().v_flex().gap_1()
+                .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination")).child(Button::new("destination").label("Choose destination…").disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, _, cx| {
+                    if let Some(i) = &this.inspection {
+                        let ext = i.driver.format.other().extension();
+                        if let Some(path) = rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file() {
+                            this.destination = Some(path);
+                            this.status = match this.preflight() { Ok(_) => "Path preflight passed. Existing files will not be replaced.".into(), Err(e) => format!("Preflight: {e}") };
+                            cx.notify();
+                        }
+                    }
+                }))))
+                .child(Label::new(dest_label)).child(Label::new(destination_info))
+                .child(Label::new(if self.policy == core::Policy::Strict { "Fidelity: Strict (default; fail on unsupported content)" } else { "Fidelity: Allow removal of native entity IDs only" }))
+                .child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
+                    this.policy = if this.policy == core::Policy::Strict { core::Policy::DropEntityIds } else { core::Policy::Strict };
+                    cx.notify();
+                }))))
+            .child(details)
+            .child(Label::new("3. Conversion and verification"))
+            .child(actions)
+            .child(Label::new(self.status.clone()))
+            .into_any_element()
+    }
+}
+fn main() {
+    gpui_kit::application().run(|cx| {
+        gpui_kit::init(cx);
+        gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+            cx.new(|cx| Workspace::new(window, cx))
+        })
+        .expect("open window");
+    });
+}

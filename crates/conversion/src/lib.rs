@@ -1,0 +1,592 @@
+#![forbid(unsafe_code)]
+//! Local conversion orchestration over native records. No chess model of our own.
+pub use plybyte::Cancel;
+use plybyte::{
+    Error as NativeError, GameId, IndexOptions, NativeDatabase, NativeOptions,
+    Result as NativeResult, Start, pgn,
+    records::{PlayableRecord, RecordAttributes},
+};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{self, File, OpenOptions},
+    io::{BufReader, BufWriter, Write},
+    path::{Path, PathBuf},
+    time::Instant,
+};
+
+pub type Result<T> = std::result::Result<T, Failure>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Failure {
+    pub message: String,
+    pub cancelled: bool,
+}
+impl std::fmt::Display for Failure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+impl std::error::Error for Failure {}
+impl From<NativeError> for Failure {
+    fn from(e: NativeError) -> Self {
+        Self {
+            cancelled: matches!(e, NativeError::Cancelled),
+            message: e.to_string(),
+        }
+    }
+}
+impl From<std::io::Error> for Failure {
+    fn from(e: std::io::Error) -> Self {
+        fail(e.to_string())
+    }
+}
+fn fail(message: impl Into<String>) -> Failure {
+    Failure {
+        message: message.into(),
+        cancelled: false,
+    }
+}
+fn native(e: impl std::fmt::Display) -> NativeError {
+    NativeError::Io(e.to_string())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Format {
+    Pgn,
+    PlyByte,
+}
+impl Format {
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Pgn => "pgn",
+            Self::PlyByte => "plybyte",
+        }
+    }
+    pub fn other(self) -> Self {
+        match self {
+            Self::Pgn => Self::PlyByte,
+            Self::PlyByte => Self::Pgn,
+        }
+    }
+    pub fn driver(self) -> Driver {
+        Driver { format: self, id: match self { Self::Pgn => "plybyte-pgn", Self::PlyByte => "plybyte-native" }.into(),
+            version: "0.3.0+git.b1cd238".into(), read: true, write: true,
+            limitations: match self {
+                Self::Pgn => vec!["UTF-8 PGN; explicit result required; unknown variants rejected; native-only facts and entity IDs not representable".into(), "Logical content, not original PGN spelling, whitespace or tag order".into()],
+                Self::PlyByte => vec!["Experimental single-file native format; LMDB lock/ownership sidecars may be created on read-only open".into(), "16 GiB default map bound; 120 second native read lease".into()],
+            }}
+    }
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Driver {
+    pub format: Format,
+    pub id: String,
+    pub version: String,
+    pub read: bool,
+    pub write: bool,
+    pub limitations: Vec<String>,
+}
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Policy {
+    #[default]
+    Strict,
+    DropEntityIds,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Preview {
+    pub ordinal: u64,
+    pub white: Option<String>,
+    pub black: Option<String>,
+    pub event: Option<String>,
+    pub result: String,
+    pub plies: u32,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Inspection {
+    pub driver: Driver,
+    pub record_count: Option<u64>,
+    pub preview: Vec<Preview>,
+    pub preview_complete: bool,
+    pub native_format_revision: Option<u32>,
+    pub warnings: Vec<String>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Plan {
+    pub source: PathBuf,
+    pub destination: PathBuf,
+    pub source_driver: Driver,
+    pub destination_driver: Driver,
+    pub policy: Policy,
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Writing,
+    Verifying,
+    Finalizing,
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct Progress {
+    pub phase: Phase,
+    pub records: u64,
+}
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Losses {
+    pub records: u64,
+    pub fields: u64,
+    pub white_ids: u64,
+    pub black_ids: u64,
+    pub event_ids: u64,
+    pub site_ids: u64,
+    pub examples: Vec<String>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Verification {
+    pub equal: bool,
+    pub source_records: u64,
+    pub destination_records: u64,
+    pub source_digest: String,
+    pub destination_digest: String,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Completed,
+    Failed,
+    Cancelled,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Receipt {
+    pub schema_version: u32,
+    pub plan: Plan,
+    pub outcome: Outcome,
+    pub written_records: u64,
+    pub losses: Losses,
+    pub verification: Option<Verification>,
+    pub errors: Vec<String>,
+    pub warnings: Vec<String>,
+    pub staging_residue: Option<PathBuf>,
+    pub elapsed_ms: u64,
+}
+
+/// Explicit extensions are a routing hint only; native readers validate contents.
+pub fn detect(path: &Path) -> Result<Format> {
+    let ext = path
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default();
+    if ext.eq_ignore_ascii_case("pgn") {
+        Ok(Format::Pgn)
+    } else if ext.eq_ignore_ascii_case("plybyte") || ext.eq_ignore_ascii_case("pb") {
+        Ok(Format::PlyByte)
+    } else {
+        Err(fail("Unrecognized extension; select .pgn or .plybyte"))
+    }
+}
+fn open_read(path: &Path) -> NativeResult<NativeDatabase> {
+    NativeDatabase::open_read_only(path, NativeOptions::default())
+}
+fn visit(
+    path: &Path,
+    format: Format,
+    cancel: &Cancel,
+    mut f: impl FnMut(PlayableRecord) -> NativeResult<()>,
+) -> NativeResult<()> {
+    match format {
+        Format::Pgn => {
+            pgn::read_pgn(
+                BufReader::new(File::open(path).map_err(native)?),
+                cancel,
+                |game| {
+                    let attributes = RecordAttributes::authored(&game)?;
+                    f(PlayableRecord { game, attributes })
+                },
+            )?;
+            Ok(())
+        }
+        Format::PlyByte => {
+            let db = open_read(path)?;
+            let result = db.read(cancel, |s| s.visit(f));
+            db.close();
+            result
+        }
+    }
+}
+pub fn inspect(path: &Path, format: Format, limit: usize, cancel: &Cancel) -> Result<Inspection> {
+    let limit = limit.clamp(1, 200);
+    let mut out = Inspection {
+        driver: format.driver(),
+        record_count: None,
+        preview: vec![],
+        preview_complete: false,
+        native_format_revision: None,
+        warnings: vec![],
+    };
+    let mut stopped = false;
+    let mut collect = |r: PlayableRecord| {
+        if out.preview.len() >= limit {
+            stopped = true;
+            return Err(NativeError::Cancelled);
+        }
+        let h = r.game.header;
+        out.preview.push(Preview {
+            ordinal: out.preview.len() as u64 + 1,
+            white: h.white.name,
+            black: h.black.name,
+            event: h.event.name,
+            result: format!("{:?}", h.result),
+            plies: h.mainline_plies,
+        });
+        Ok(())
+    };
+    let status = match format {
+        Format::Pgn => visit(path, format, cancel, &mut collect),
+        Format::PlyByte => {
+            let db = open_read(path)?;
+            out.native_format_revision = Some(db.capabilities(cancel)?.format_revision);
+            let result = db.read(cancel, |s| {
+                out.record_count = Some(s.count()?);
+                s.visit(&mut collect)
+            });
+            db.close();
+            result
+        }
+    };
+    match status {
+        Ok(()) => {
+            out.preview_complete = true;
+            if out.record_count.is_none() {
+                out.record_count = Some(out.preview.len() as u64);
+            }
+        }
+        Err(NativeError::Cancelled) if stopped => {
+            cancel.check()?;
+            out.warnings
+                .push("Preview is bounded; later records have not been checked.".into());
+        }
+        Err(e) => return Err(e.into()),
+    }
+    Ok(out)
+}
+fn sidecar(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    name.into()
+}
+fn absent(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Err(fail(format!(
+            "Destination already exists: {}",
+            path.display()
+        ))),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+pub fn plan(
+    source: &Path,
+    source_format: Format,
+    destination: &Path,
+    destination_format: Format,
+    policy: Policy,
+) -> Result<Plan> {
+    if source_format == destination_format {
+        return Err(fail("M1 supports conversion between PGN and PlyByte only"));
+    }
+    if policy != Policy::Strict && destination_format != Format::Pgn {
+        return Err(fail("Entity ID loss consent is only valid for PGN output"));
+    }
+    let source = source.canonicalize()?;
+    if !source.is_file() {
+        return Err(fail("Source must be a regular file"));
+    }
+    let parent = destination
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
+        .canonicalize()?;
+    let destination = parent.join(
+        destination
+            .file_name()
+            .ok_or_else(|| fail("Destination filename required"))?,
+    );
+    if source == destination {
+        return Err(fail("Source and destination collide"));
+    }
+    absent(&destination)?;
+    if destination_format == Format::PlyByte {
+        absent(&sidecar(&destination, "-lock"))?;
+        absent(&sidecar(&destination, ".plybyte-owner"))?;
+    }
+    Ok(Plan {
+        source,
+        destination,
+        source_driver: source_format.driver(),
+        destination_driver: destination_format.driver(),
+        policy,
+    })
+}
+/// Canonical logical digest excludes source-local game IDs, not entity IDs.
+/// Start representations are normalized to the native board bytes, not SAN/FEN.
+struct Logical {
+    count: u64,
+    sha: Sha256,
+}
+impl Logical {
+    fn new() -> Self {
+        Self {
+            count: 0,
+            sha: Sha256::new(),
+        }
+    }
+    fn add(&mut self, r: &PlayableRecord) -> NativeResult<()> {
+        let mut g = r.clone();
+        g.game.header.id = GameId(0);
+        g.game.start = Start::Board96(g.game.start.board()?.to_board96().map_err(native)?.to_vec());
+        let bytes = serde_json::to_vec(&g).map_err(native)?;
+        self.sha.update((bytes.len() as u64).to_le_bytes());
+        self.sha.update(bytes);
+        self.count += 1;
+        Ok(())
+    }
+    fn finish(self) -> (u64, String) {
+        (self.count, format!("{:x}", self.sha.finalize()))
+    }
+}
+fn project(
+    r: &mut PlayableRecord,
+    target: Format,
+    policy: Policy,
+    losses: &mut Losses,
+    ordinal: u64,
+) -> NativeResult<()> {
+    if target != Format::Pgn {
+        return Ok(());
+    }
+    if r.attributes != RecordAttributes::authored(&r.game)? {
+        return Err(NativeError::Unsupported(
+            "native record facts cannot be represented in PGN",
+        ));
+    }
+    if policy == Policy::DropEntityIds {
+        let h = &mut r.game.header;
+        let mut fields = vec![];
+        for (label, entity, count) in [
+            ("white", &mut h.white, &mut losses.white_ids),
+            ("black", &mut h.black, &mut losses.black_ids),
+            ("event", &mut h.event, &mut losses.event_ids),
+            ("site", &mut h.site, &mut losses.site_ids),
+        ] {
+            if entity.id.take().is_some() {
+                *count += 1;
+                losses.fields += 1;
+                fields.push(label);
+            }
+        }
+        if !fields.is_empty() {
+            losses.records += 1;
+            if losses.examples.len() < 10 {
+                losses
+                    .examples
+                    .push(format!("Record {ordinal}: {}", fields.join(", ")));
+            }
+        }
+    }
+    Ok(())
+}
+fn comparison(a: Logical, b: Logical) -> Verification {
+    let (source_records, source_digest) = a.finish();
+    let (destination_records, destination_digest) = b.finish();
+    Verification {
+        equal: source_records == destination_records && source_digest == destination_digest,
+        source_records,
+        destination_records,
+        source_digest,
+        destination_digest,
+    }
+}
+pub fn verify(
+    source: &Path,
+    source_format: Format,
+    destination: &Path,
+    destination_format: Format,
+    policy: Policy,
+    cancel: &Cancel,
+) -> Result<Verification> {
+    let mut a = Logical::new();
+    let mut losses = Losses::default();
+    visit(source, source_format, cancel, |mut r| {
+        project(&mut r, destination_format, policy, &mut losses, a.count + 1)?;
+        a.add(&r)
+    })?;
+    let mut b = Logical::new();
+    visit(destination, destination_format, cancel, |r| b.add(&r))?;
+    Ok(comparison(a, b))
+}
+pub fn execute(plan: Plan, cancel: &Cancel, mut progress: impl FnMut(Progress)) -> Receipt {
+    let start = Instant::now();
+    let mut receipt = Receipt {
+        schema_version: 1,
+        plan,
+        outcome: Outcome::Failed,
+        written_records: 0,
+        losses: Losses::default(),
+        verification: None,
+        errors: vec![],
+        warnings: vec![],
+        staging_residue: None,
+        elapsed_ms: 0,
+    };
+    let result = execute_inner(&mut receipt, cancel, &mut progress);
+    match result {
+        Ok(()) => receipt.outcome = Outcome::Completed,
+        Err(e) => {
+            receipt.outcome = if e.cancelled {
+                Outcome::Cancelled
+            } else {
+                Outcome::Failed
+            };
+            receipt.errors.push(e.message);
+        }
+    }
+    receipt.elapsed_ms = start.elapsed().as_millis().min(u64::MAX as u128) as u64;
+    receipt
+}
+fn execute_inner(
+    receipt: &mut Receipt,
+    cancel: &Cancel,
+    progress: &mut impl FnMut(Progress),
+) -> Result<()> {
+    cancel.check()?;
+    let p = &receipt.plan;
+    let p = plan(
+        &p.source,
+        p.source_driver.format,
+        &p.destination,
+        p.destination_driver.format,
+        p.policy,
+    )?;
+    let staging = tempfile::Builder::new()
+        .prefix(".plybridge-stage-")
+        .tempdir_in(
+            p.destination
+                .parent()
+                .ok_or_else(|| fail("Missing destination parent"))?,
+        )?;
+    let owned_path = staging.path().to_owned();
+    let staged = owned_path.join(format!(
+        "output.{}",
+        p.destination_driver.format.extension()
+    ));
+    let result = (|| -> Result<()> {
+        let mut a = Logical::new();
+        let src = p.source_driver.format;
+        let dst = p.destination_driver.format;
+        progress(Progress {
+            phase: Phase::Writing,
+            records: 0,
+        });
+        match dst {
+            Format::PlyByte => {
+                let db = NativeDatabase::create(
+                    &staged,
+                    IndexOptions::COMPACT,
+                    NativeOptions::default(),
+                )?;
+                let expected = db.snapshot_id()?;
+                let imported = db.import_batches_with_progress(
+                    expected,
+                    4,
+                    cancel,
+                    |r| {
+                        receipt.written_records = r.committed;
+                        progress(Progress {
+                            phase: Phase::Writing,
+                            records: r.committed,
+                        });
+                        Ok(())
+                    },
+                    |push| {
+                        visit(&p.source, src, cancel, |r| {
+                            a.add(&r)?;
+                            push(plybyte::Mutation::InsertRecord(r))
+                        })
+                    },
+                );
+                db.close();
+                imported.map_err(|e| Failure::from(e.error))?;
+            }
+            Format::Pgn => {
+                let file = OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&staged)?;
+                let mut out = BufWriter::new(file);
+                visit(&p.source, src, cancel, |mut r| {
+                    project(&mut r, dst, p.policy, &mut receipt.losses, a.count + 1)?;
+                    pgn::write_pgn(&r.game, &mut out, cancel)?;
+                    a.add(&r)?;
+                    receipt.written_records = a.count;
+                    progress(Progress {
+                        phase: Phase::Writing,
+                        records: a.count,
+                    });
+                    Ok(())
+                })?;
+                out.flush()?;
+                out.get_ref().sync_all()?;
+                drop(out);
+            }
+        }
+        let mut b = Logical::new();
+        progress(Progress {
+            phase: Phase::Verifying,
+            records: 0,
+        });
+        visit(&staged, dst, cancel, |r| {
+            b.add(&r)?;
+            progress(Progress {
+                phase: Phase::Verifying,
+                records: b.count,
+            });
+            Ok(())
+        })?;
+        let v = comparison(a, b);
+        let equal = v.equal;
+        receipt.verification = Some(v);
+        if !equal {
+            return Err(fail(
+                "Reopened staged destination differs from logical source",
+            ));
+        }
+        progress(Progress {
+            phase: Phase::Finalizing,
+            records: receipt.written_records,
+        });
+        cancel.check()?;
+        // Single-file native database and PGN. Hard-link publication is atomic
+        // and never replaces an existing path; unsupported filesystems fail.
+        if dst == Format::PlyByte {
+            absent(&sidecar(&p.destination, "-lock"))?;
+            absent(&sidecar(&p.destination, ".plybyte-owner"))?;
+        }
+        fs::hard_link(&staged, &p.destination)?;
+        Ok(())
+    })();
+    if let Err(e) = staging.close() {
+        receipt.staging_residue = Some(owned_path);
+        receipt
+            .warnings
+            .push(format!("Owned staging cleanup failed: {e}"));
+    }
+    result
+}
+pub fn export_receipt(path: &Path, receipt: &Receipt) -> Result<()> {
+    let mut out = OpenOptions::new().write(true).create_new(true).open(path)?;
+    serde_json::to_writer_pretty(&mut out, receipt).map_err(|e| fail(e.to_string()))?;
+    out.write_all(b"\n")?;
+    out.sync_all()?;
+    Ok(())
+}

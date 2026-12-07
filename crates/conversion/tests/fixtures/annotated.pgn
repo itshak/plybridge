@@ -1,0 +1,24 @@
+[Event "PlyBridge original regression fixture"]
+[White "Alice Example"]
+[Black "Bob Example"]
+[Date "2026.12.07"]
+[Result "1-0"]
+[WhiteElo "2100"]
+[BlackElo "2050"]
+[CustomTag "retained"]
+
+{opening note} 1. {before e4} e4 $1 {after e4} (1. d4 d5 (1... Nf6 $5) 2. c4) e5 2. Nf3 Nc6 1-0
+
+[Event "Original custom start"]
+[White "C"]
+[Black "D"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/4P3/4K3 w - - 0 42"]
+[Result "*"]
+
+42. e4 Kf7 43. e5 *
+
+[Event "Empty game"]
+[Result "1/2-1/2"]
+
+1/2-1/2
