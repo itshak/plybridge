@@ -1,5 +1,6 @@
 use gpui_kit::component::button::*;
 use gpui_kit::component::label::Label;
+use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::component::table::{Column, DataTable, TableDelegate, TableState};
 use gpui_kit::component::*;
 use gpui_kit::*;
@@ -22,7 +23,13 @@ impl Games {
             1 => r.white.clone().unwrap_or_else(|| "?".into()),
             2 => r.black.clone().unwrap_or_else(|| "?".into()),
             3 => r.event.clone().unwrap_or_else(|| "?".into()),
-            4 => r.result.clone(),
+            4 => match r.result.as_str() {
+                "WhiteWin" => "1–0".into(),
+                "BlackWin" => "0–1".into(),
+                "Draw" => "½–½".into(),
+                "Unfinished" => "*".into(),
+                _ => r.result.clone(),
+            },
             5 => r.plies.to_string(),
             _ => String::new(),
         }
@@ -207,7 +214,12 @@ impl Workspace {
                         this.cancel = None;
                         match done {
                             Finished::Inspection(Ok(info)) => {
-                                this.status = "Source inspected. Choose a new destination.".into();
+                                this.status = if this.destination.is_some() {
+                                    "Source inspected. Review the destination and start conversion."
+                                } else {
+                                    "Source inspected. Choose a new destination."
+                                }
+                                .into();
                                 this.table.update(cx, |t, cx| {
                                     t.delegate_mut().0 = info.preview.clone();
                                     t.refresh(cx);
@@ -268,18 +280,31 @@ impl Render for Workspace {
                             .map_or("not counted".into(), |n| n.to_string())
                     )
                 });
-        let destination_info = self
-            .inspection
-            .as_ref()
-            .map_or("Choose a source first".into(), |i| {
-                format!("Output: {}", i.driver.format.other().extension())
-            });
+        let destination_info =
+            self.inspection
+                .as_ref()
+                .map_or("Choose a source first".into(), |i| {
+                    let target = i.driver.format.other().driver();
+                    format!(
+                        "Output: {}  •  {} {}",
+                        target.format.extension(),
+                        target.id,
+                        target.version
+                    )
+                });
         let can_loss = self
             .inspection
             .as_ref()
             .is_some_and(|i| i.driver.format == core::Format::PlyByte);
-        let mut details = div().v_flex().gap_1();
+        let mut details = div()
+            .v_flex()
+            .gap_1()
+            .p_3()
+            .rounded_md()
+            .bg(cx.theme().muted);
         if let Some(i) = &self.inspection {
+            details = details.child(Label::new("Fidelity and format capabilities").font_semibold())
+                .child(Label::new("Headers, moves, comments, NAGs, nested variations, custom starts, Chess960 and null moves."));
             for (index, message) in i.driver.limitations.iter().chain(&i.warnings).enumerate() {
                 details = details.child(Label::new(message.clone()).id(("source-detail", index)));
             }
@@ -349,9 +374,9 @@ impl Render for Workspace {
                     })),
             );
         }
-        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3()
+        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
             .child(div().h_flex().justify_between().items_center()
-                .child(div().text_xl().child("PlyBridge"))
+                .child(div().text_2xl().font_semibold().child("PlyBridge"))
                 .child(div().h_flex().gap_2()
                     .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.scale = this.scale.saturating_sub(25).max(100); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))
                     .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.scale = (this.scale + 25).min(200); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))))
@@ -379,14 +404,15 @@ impl Render for Workspace {
                 }))))
                 .child(Label::new(dest_label)).child(Label::new(destination_info))
                 .child(Label::new(if self.policy == core::Policy::Strict { "Fidelity: Strict (default; fail on unsupported content)" } else { "Fidelity: Allow removal of native entity IDs only" }))
-                .child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
+                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
                     this.policy = if this.policy == core::Policy::Strict { core::Policy::DropEntityIds } else { core::Policy::Strict };
                     cx.notify();
-                }))))
+                })))))
+            .child(div().v_flex().gap_2().p_3().rounded_md().border_1().border_color(cx.theme().border)
+                .child(Label::new("3. Conversion and verification").font_semibold())
+                .child(actions)
+                .child(LiveRegion::new("conversion-status", self.status.clone()).font_semibold()))
             .child(details)
-            .child(Label::new("3. Conversion and verification").font_semibold())
-            .child(actions)
-            .child(Label::new(self.status.clone()))
             .into_any_element()
     }
 }
