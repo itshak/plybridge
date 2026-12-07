@@ -1,0 +1,24 @@
+{
+  "commit": "d6da0893681456c5bb95cdaef7643eb0343b2509",
+  "compiler": "1.97.1",
+  "host": "Linux x64",
+  "actual_cli_sigint": {
+    "fixture_records": 20000,
+    "exit_code": 130,
+    "outcome": "cancelled",
+    "written_records": 256,
+    "source_unchanged": true,
+    "destination_exists": false,
+    "owned_staging_residue": []
+  },
+  "single_diagnostic_not_benchmark": {
+    "fixture_records": 1000,
+    "receipt_ms": 573,
+    "wall_ms": 577,
+    "max_child_rss_kib": 19252,
+    "verified": true,
+    "database_bytes": 245760,
+    "profile": "debug",
+    "notes": "Short repeated legal three-ply games; Linux process-family maximum RSS (includes preceding cancellation child). No scalability or performance claim."
+  }
+}
