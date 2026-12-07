@@ -72,8 +72,19 @@ def press(name):
 
 
 def dialog(title, path=None):
-    win = wait(lambda: windows("^PlyBridge.*" + title + "$"), f"No real {title} dialog")
-    win = win[-1]
+    # RFD's Linux portal has the requested title; its real Zenity fallback
+    # currently does not forward the title. Identify a newly visible native
+    # chooser rather than assuming the fallback uses the requested name.
+    def chooser():
+        for win in reversed(windows(".*")):
+            if win in baseline_windows or win == main_window:
+                continue
+            name = xdo("getwindowname", win)
+            if title in name or any(word in name.lower() for word in ("file", "open", "save", "select", "zenity")):
+                return win
+        return None
+    win = wait(chooser, f"No real {title} dialog")
+    checks.setdefault("dialog_windows", []).append({"operation": title, "window_title": xdo("getwindowname", win)})
     xdo("windowfocus", "--sync", win)
     time.sleep(.3)
     if path is None:
@@ -81,9 +92,10 @@ def dialog(title, path=None):
     else:
         key("ctrl+l")
         time.sleep(.3)
+        key("ctrl+a")
         xdo("type", "--clearmodifiers", "--", str(path))
         key("Return")
-    wait(lambda: not windows("^PlyBridge.*" + title + "$"), f"{title} dialog did not close")
+    wait(lambda: win not in windows(".*"), f"{title} dialog did not close")
     xdo("windowfocus", "--sync", main_window)
     time.sleep(.3)
 
@@ -115,6 +127,7 @@ try:
         xdo("windowsize", main_window, 1160, 820)
         xdo("windowfocus", "--sync", main_window)
         wait(lambda: has("Select a local PGN"), "No initial workspace")
+        baseline_windows = set(windows(".*"))
         # A real open dialog is cancelled, then reopened using keyboard traversal.
         press("Open source…")
         dialog("Open source")

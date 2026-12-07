@@ -87,6 +87,7 @@ struct Workspace {
     source_focus: FocusHandle,
     destination_focus: FocusHandle,
     receipt_focus: FocusHandle,
+    operation_focus: FocusHandle,
     restore_source_focus: bool,
     dark: bool,
 }
@@ -109,6 +110,7 @@ impl Workspace {
             source_focus: cx.focus_handle(),
             destination_focus: cx.focus_handle(),
             receipt_focus: cx.focus_handle(),
+            operation_focus: cx.focus_handle(),
             restore_source_focus: false,
             dark,
         };
@@ -122,7 +124,9 @@ impl Workspace {
     }
     fn set_scale(&mut self, scale: u32, window: &mut Window, cx: &mut Context<Self>) {
         self.scale = scale.clamp(100, 200);
-        window.set_rem_size(px(16. * self.scale as f32 / 100.));
+        let size = px(16. * self.scale as f32 / 100.);
+        Theme::update(cx, |theme| theme.font_size = size);
+        window.set_rem_size(size);
         self.table.update(cx, |table, cx| {
             table.delegate_mut().1 = self.scale;
             table.refresh(cx);
@@ -355,19 +359,23 @@ impl Render for Workspace {
         }
         let mut actions = div().h_flex().gap_2();
         if busy {
-            actions = actions.child(Button::new("cancel").label("Cancel operation").on_click(
-                cx.listener(|this, _, _, cx| {
-                    if let Some(c) = &this.cancel {
-                        c.cancel();
-                        this.status = "Cancellation requested…".into();
-                        cx.notify();
-                    }
-                }),
-            ));
+            actions = actions.child(
+                Button::new("cancel")
+                    .label("Cancel operation")
+                    .track_focus(&self.operation_focus)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        if let Some(c) = &this.cancel {
+                            c.cancel();
+                            this.status = "Cancellation requested…".into();
+                            cx.notify();
+                        }
+                    })),
+            );
         } else {
             actions = actions.child(
                 Button::new("convert")
                     .label("Start conversion")
+                    .track_focus(&self.operation_focus)
                     .primary()
                     .disabled(self.inspection.is_none() || self.destination.is_none())
                     .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
@@ -407,7 +415,7 @@ impl Render for Workspace {
                     .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).on_click(cx.listener(|this, _, w, cx| {
                         this.dark = !this.dark;
                         Theme::change(if this.dark { ThemeMode::Dark } else { ThemeMode::Light }, Some(w), cx);
-                        cx.notify();
+                        this.set_scale(this.scale, w, cx);
                     })))))
 
             .child(Label::new("Convert chess databases locally • Verify before publishing"))
