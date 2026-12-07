@@ -11,8 +11,8 @@ default-members = [".", "crates/conversion", "crates/cli"]
 resolver = "3"
 # Development-only coordinated CBVault candidate, until its registry release.
 [patch.crates-io]
-cbvault = { git = "https://github.com/itshak/cbvault.git", rev = "439d0a3e422f3be4e8b1b4ff125892745463c76e" }
-cbvault-format = { git = "https://github.com/itshak/cbvault.git", rev = "439d0a3e422f3be4e8b1b4ff125892745463c76e" }
-cbvault-chess = { git = "https://github.com/itshak/cbvault.git", rev = "439d0a3e422f3be4e8b1b4ff125892745463c76e" }
+cbvault = { git = "https://github.com/itshak/cbvault.git", rev = "73657a013ae26027d1115955cb0d776cf898b2e4" }
+cbvault-format = { git = "https://github.com/itshak/cbvault.git", rev = "73657a013ae26027d1115955cb0d776cf898b2e4" }
+cbvault-chess = { git = "https://github.com/itshak/cbvault.git", rev = "73657a013ae26027d1115955cb0d776cf898b2e4" }
 
-chessdb = { git = "https://github.com/itshak/chessdb.git", rev = "70f528d73adfdee8049fe2f9aad70cf846e895ed" }
+chessdb = { git = "https://github.com/itshak/chessdb.git", rev = "ea96b99cee5b590ac450873173d07084cfb0b346" }

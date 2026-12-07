@@ -628,6 +628,16 @@ fn project(
     }
     let authored = RecordAttributes::authored(&r.game)?;
     let mut fields = Vec::new();
+    use chessdb::metadata::{Fact, Score};
+    if !matches!(r.game.header.result, Fact::Missing | Fact::Value(Score::WhiteWin | Score::BlackWin | Score::Draw)) {
+        if policy != Policy::AllowNativeProjection {
+            return Err(NativeError::Unsupported("score cannot be represented faithfully in PGN"));
+        }
+        r.game.header.result = Fact::Missing;
+        *losses.native_record_fields.entry("score".into()).or_default() += 1;
+        losses.fields += 1;
+        fields.push("score");
+    }
     if r.attributes != authored {
         if policy != Policy::AllowNativeProjection {
             return Err(NativeError::Unsupported(
@@ -645,7 +655,7 @@ fn project(
             ("author", a.author.is_some()),
             ("annotator", a.annotator.is_some()),
             ("source", a.source.is_some()),
-            ("score", a.score != authored.score),
+            ("additional_metadata", a.additional.is_some()),
             ("structured_eco", a.eco != authored.eco),
             ("reported_moves", a.moves.is_some()),
             ("round", a.round.is_some()),
