@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "checks": {
+    "dialog_windows": [
+      {
+        "operation": "Open source",
+        "window_title": "PlyBridge \u2014 Open source"
+      },
+      {
+        "operation": "Open source",
+        "window_title": "PlyBridge \u2014 Open source"
+      },
+      {
+        "operation": "Choose destination",
+        "window_title": "PlyBridge \u2014 Choose destination"
+      },
+      {
+        "operation": "Export receipt",
+        "window_title": "PlyBridge \u2014 Export receipt"
+      },
+      {
+        "operation": "Open source",
+        "window_title": "PlyBridge \u2014 Open source"
+      },
+      {
+        "operation": "Choose destination",
+        "window_title": "PlyBridge \u2014 Choose destination"
+      },
+      {
+        "operation": "Open source",
+        "window_title": "PlyBridge \u2014 Open source"
+      },
+      {
+        "operation": "Choose destination",
+        "window_title": "PlyBridge \u2014 Choose destination"
+      }
+    ],
+    "cancel_open_focus": true,
+    "source_dialog_focus": true,
+    "destination_dialog_focus": true,
+    "keyboard_import": {
+      "equal": true,
+      "source_records": 3,
+      "destination_records": 3,
+      "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "digest_schema": "plybridge-logical-v1-sha256",
+      "policy": "strict",
+      "permitted_losses": {
+        "records": 0,
+        "fields": 0,
+        "white_ids": 0,
+        "black_ids": 0,
+        "event_ids": 0,
+        "site_ids": 0,
+        "examples": []
+      }
+    },
+    "receipt_dialog_focus": true,
+    "keyboard_export": {
+      "equal": true,
+      "source_records": 3,
+      "destination_records": 3,
+      "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "digest_schema": "plybridge-logical-v1-sha256",
+      "policy": "strict",
+      "permitted_losses": {
+        "records": 0,
+        "fields": 0,
+        "white_ids": 0,
+        "black_ids": 0,
+        "event_ids": 0,
+        "site_ids": 0,
+        "examples": []
+      }
+    },
+    "source_unchanged": true,
+    "dark_appearance": true,
+    "text_200": true,
+    "gui_cancel": true
+  },
+  "environment": "Disposable X11 / AT-SPI / OS file chooser; no simulated dialog"
+}

@@ -1,0 +1,22 @@
+{
+  "code_commit": "7891113b8b1c3651dba4b77c69a4734bd14e8248",
+  "host": "Physical Apple Silicon Mac, macOS 27.0.1",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25), aarch64-apple-darwin",
+  "ci_source": "https://github.com/itshak/plybridge/actions/runs/47807879508",
+  "artifact_sha256_checks": "passed",
+  "cli_import_export_verify": {
+    "equal": true,
+    "source_records": 3,
+    "destination_records": 3,
+    "logical_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+    "permitted_loss_fields": 0
+  },
+  "native_app_bundle_launch": "passed",
+  "actual_source_preview_visible": "passed, screenshot inspected",
+  "original_capture_dimensions": [3296, 2220],
+  "original_capture_sha256": "6a1ab6a63e22d3de7a3c6c6a27d1122dc14645688b76b472fc044c991858ad18",
+  "published_resized_capture_sha256": "a52f828f133cc4f63853036ecd8d617f56024ac7c2bd2d5544a822c07b381607",
+  "macos_accessibility_automation": "blocked: AX and event-posting trust false, unchanged",
+  "native_dialog_and_gui_conversion": "not exercised on physical macOS; covered by Linux keyboard and AT-SPI tests",
+  "notes": "CI-built executable, ad-hoc-signed temporary test app bundle. No application development or Rust compilation on physical Mac. Disposable public regression fixtures only. Window-specific capture resized to 1400 px width; no AI rendering or cosmetic edits."
+}

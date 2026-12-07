@@ -18,7 +18,7 @@
 - [x] Implement actual GPUI desktop source/destination selection, capability and preview, fidelity and preflight panels.
 - [x] Connect background conversion, progress, cancellation, verification and outcome/receipt display to shared core.
 - [x] Implement keyboard-first controls, named accessibility elements, meaningful errors and readable layout; capture actual synthetic-fixture application screenshots, not mockups.
-- [x] Verify CLI and desktop output equivalence for the exercised PGN-to-PlyByte workflow; reverse GUI operation remains an owner smoke check (shared core and CLI reverse are qualified).
+- [x] Verify CLI and desktop output equivalence in both directions (real keyboard-driven Linux GUI import/export and independent CLI verification at 5e71a0b).
 
 ## 4. Milestone acceptance
 - [x] Create lawful independent golden fixtures and regression tests for nested annotations, custom starts, malformed inputs, loss policy, cancellation, destination conflicts and verification mismatch.
@@ -27,6 +27,6 @@
 - [x] Publish exact commit/dependency identities, actual test results, limitations, user instructions and developer-preview acceptance evidence; record blocked checks.
 - [ ] Review M1 exit gate with owner; archive only when real workflow meets scoped acceptance. No stable publication, no full AT certification claim; M5 remains deferred.
 
-Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented scope and available qualification, not complete accessibility certification. Final code 21854c0 passed four native target jobs and Linux desktop smoke. Native dialog, reverse GUI, cancellation/receipt UI, enlarged text/dark appearance and full keyboard workflow are unexecuted runtime checks, explicitly recorded in the guide; physical Windows/macOS interaction and complete AT qualification remain deferred. Owner exit gate remains open; the change is not archived.
+Implementation evidence: [M1 product guide](../../../docs/m1-product.md). The 5e71a0b functional candidate passed all four native target builds, CLI round trips, strict tests and expanded Linux keyboard/dialog interaction, including real import/export, receipt export, cancellation, focus restoration, dark appearance and text sizing. Physical Apple Silicon Mac launch/render and CLI round-trip evidence is preserved at production-equivalent 7891113. Physical macOS input/AX automation is blocked by existing OS permissions; Windows physical desktop and comprehensive AT qualification remain deferred to M5.
 
-Follow-up: upstream numbering validation corrected in pinned d97f754 ([upstream PR](https://github.com/itshak/plybyte/pull/10)); 11 local tests and hosted headless correctness passed. Extended desktop qualification at 7891113 is in progress. Do not treat prior desktop screenshots as evidence of the follow-up candidate.
+Upstream numbering validation is corrected in pinned d97f754 ([upstream PR](https://github.com/itshak/plybyte/pull/10)), with passing correctness and 11 PlyBridge regression tests. Final targeted heading-contrast and keyboard focus-reveal refinements at 672ade5 are undergoing their own product and extended desktop requalification; the green 5e71a0b evidence is preserved. No unexecuted test is marked passed. Owner exit gate remains open; no archive or release.
