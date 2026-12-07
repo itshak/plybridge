@@ -15,8 +15,8 @@
 
 ## 3. CLI and desktop
 - [x] Implement inspect, convert and verify CLI; documented options, JSON receipts, exit status and Ctrl-C cancellation.
-- [ ] Implement actual GPUI desktop source/destination selection, capability and preview, fidelity and preflight panels.
-- [ ] Connect background conversion, progress, cancellation, verification and outcome/receipt display to shared core.
+- [x] Implement actual GPUI desktop source/destination selection, capability and preview, fidelity and preflight panels.
+- [x] Connect background conversion, progress, cancellation, verification and outcome/receipt display to shared core.
 - [ ] Implement keyboard-first controls, named accessibility elements, meaningful errors and readable layout; capture actual synthetic-fixture application screenshots, not mockups.
 - [ ] Verify CLI and desktop output equivalence.
 
@@ -27,4 +27,4 @@
 - [ ] Publish exact commit/dependency identities, actual test results, limitations, user instructions and developer-preview acceptance evidence; record blocked checks.
 - [ ] Review M1 exit gate with owner; archive only when real workflow meets scoped acceptance. No stable publication, no full AT certification claim; M5 remains deferred.
 
-Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented and locally exercised scope; the desktop interaction, full native qualification and owner exit gate remain open.
+Implementation evidence: [M1 product guide](../../../docs/m1-product.md). Checked items describe implemented and locally exercised scope; the first real Linux desktop interaction passed at c6827fd, but latest desktop requalification, full native qualification and owner exit gate remain open.

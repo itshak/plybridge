@@ -1,0 +1,909 @@
+{
+  "status": "passed",
+  "environment": "Disposable X11 and AT-SPI; not full reader certification",
+  "preview_tree": [
+    {
+      "name": "plybridge-desktop",
+      "text": "",
+      "role": "application",
+      "focusable": false,
+      "focused": false,
+      "showing": false
+    },
+    {
+      "name": "PlyBridge \u2014 Convert",
+      "text": "",
+      "role": "frame",
+      "focusable": true,
+      "focused": true,
+      "showing": true
+    },
+    {
+      "name": "Smaller text",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Larger text",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Convert chess databases locally \u2022 Verify before publishing",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1. Source",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Open source\u2026",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "/home/runner/work/plybridge/plybridge/crates/conversion/tests/fixtures/annotated.pgn",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "plybyte-pgn  \u2022  0.3.0+git.0a5f594  \u2022  3 records",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Source game preview",
+      "text": "",
+      "role": "table",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2. Destination",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Choose destination\u2026",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "/tmp/tmpaiqlxeie/gui.plybyte",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: plybyte",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Fidelity: Strict (default; fail on unsupported content)",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Authorize entity ID loss",
+      "text": "",
+      "role": "push button",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "UTF-8 PGN; explicit result required; unknown variants rejected",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Native-only facts and entity IDs are not representable",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: Experimental single-file native format; lock/ownership sidecars may be created on read-only open",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: 16 GiB default map bound; 120 second native read lease",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3. Conversion and verification",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Start conversion",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Source inspected. Choose a new destination.",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1, Alice Example, Bob Example, PlyBridge original regression fixture, WhiteWin, 4",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2, C, D, Original custom start, Unfinished, 3",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3, ?, ?, Empty game, Draw, 0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Game",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Event",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Result",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Plies",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Alice Example",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Bob Example",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "PlyBridge original regression fixture",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "WhiteWin",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "4",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "C",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "D",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Original custom start",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Unfinished",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "?",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "?",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Empty game",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Draw",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    }
+  ],
+  "tab_focus": [
+    {
+      "name": "Smaller text",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": true,
+      "showing": true
+    }
+  ],
+  "reverse_tab_focus": [
+    {
+      "name": "Start conversion",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": true,
+      "showing": true
+    }
+  ],
+  "convert_action": {
+    "button": "Start conversion",
+    "expected": "Completed: 3 records; verification passed; 0 lost fields.",
+    "action": true,
+    "state_match": true,
+    "action_name": "click"
+  },
+  "equivalence": {
+    "equal": true,
+    "source_records": 3,
+    "destination_records": 3,
+    "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+    "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+    "digest_schema": "plybridge-logical-v1-sha256",
+    "policy": "strict",
+    "permitted_losses": {
+      "records": 0,
+      "fields": 0,
+      "white_ids": 0,
+      "black_ids": 0,
+      "event_ids": 0,
+      "site_ids": 0,
+      "examples": []
+    }
+  },
+  "outcome_tree": [
+    {
+      "name": "plybridge-desktop",
+      "text": "",
+      "role": "application",
+      "focusable": false,
+      "focused": false,
+      "showing": false
+    },
+    {
+      "name": "PlyBridge \u2014 Convert",
+      "text": "",
+      "role": "frame",
+      "focusable": true,
+      "focused": true,
+      "showing": true
+    },
+    {
+      "name": "Smaller text",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Larger text",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Convert chess databases locally \u2022 Verify before publishing",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1. Source",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Open source\u2026",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "/home/runner/work/plybridge/plybridge/crates/conversion/tests/fixtures/annotated.pgn",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "plybyte-pgn  \u2022  0.3.0+git.0a5f594  \u2022  3 records",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Source game preview",
+      "text": "",
+      "role": "table",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2. Destination",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Choose destination\u2026",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "/tmp/tmpaiqlxeie/gui.plybyte",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: plybyte",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Fidelity: Strict (default; fail on unsupported content)",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Authorize entity ID loss",
+      "text": "",
+      "role": "push button",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "UTF-8 PGN; explicit result required; unknown variants rejected",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Native-only facts and entity IDs are not representable",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: Experimental single-file native format; lock/ownership sidecars may be created on read-only open",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Output: 16 GiB default map bound; 120 second native read lease",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting.",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3. Conversion and verification",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Start conversion",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Export receipt",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Completed: 3 records; verification passed; 0 lost fields.",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1, Alice Example, Bob Example, PlyBridge original regression fixture, WhiteWin, 4",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2, C, D, Original custom start, Unfinished, 3",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3, ?, ?, Empty game, Draw, 0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Game",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Event",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Result",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Plies",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Alice Example",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Bob Example",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "PlyBridge original regression fixture",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "WhiteWin",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "4",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "C",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "D",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Original custom start",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Unfinished",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "?",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "?",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Empty game",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Draw",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    }
+  ]
+}

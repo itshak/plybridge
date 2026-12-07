@@ -1,6 +1,6 @@
 # First conversion workflow (M1 developer preview)
 
-Status: native core and CLI locally exercised; desktop and four-platform acceptance require the hosted qualification evidence. This is not a stable release. Use disposable copies of your data until acceptance.
+Status: native core and CLI exercised, including the Windows worker-stack correction; an earlier production desktop checkpoint passed the real Linux X11/AT-SPI workflow. The current interface and four-platform acceptance require the latest hosted qualification evidence. This is not a stable release. Use disposable copies of your data until acceptance.
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Inspection previews at most 200 records (desktop 40); a PGN count beyond its pre
 
 Output is written to a uniquely owned staging directory in the destination parent; native imports commit bounded batches of four games. Writer closure and native reopen are required before publication. Record counts and logical digests must agree. Finalization uses a same-filesystem hard link with no replacement, so filesystems without suitable hard-link support fail rather than silently overwrite. Cleanup is restricted to owned staging resources; a cleanup failure is reported in the receipt. Receipt export is also non-replacing. A failed or cancelled conversion never reports completion. The source is opened for read-only data access; native LMDB lock/ownership sidecars can be created or modified by the upstream read-only API. Do not concurrently change, rename or replace input files or parent directories while converting; PGN is not an external-write-resistant snapshot. This is not a crash-recovery or hostile-directory guarantee.
 
-The native map default is 16 GiB and its read lease is 120 seconds. Very large native reads may hit upstream resource limits. No throughput or scalability claim is made from the small regression corpus. UTF-8 PGN with explicit result and native supported variants only. More formats, alternate drivers, benchmark UI and public distribution remain out of scope.
+The native map default is 16 GiB and its read lease is 120 seconds. Very large native reads may hit upstream resource limits. No throughput or scalability claim is made from the small regression corpus. UTF-8 PGN with explicit result and native supported variants only. The upstream parser bounds tokens to 1 MiB, records to 32 MiB, and variation depth to 128; it refuses inputs exceeding these limits. More formats, alternate drivers, benchmark UI and public distribution remain out of scope.
 
 ## Dependency provenance
 
@@ -69,7 +69,10 @@ Implementation checkpoint [c6827fd](https://github.com/itshak/plybridge/commit/c
 - Local locked fmt, strict headless Clippy, 10 regression tests and strict OpenSpec validation: passed.
 - Actual three-record CLI import/export/verify: passed, zero logical losses. [Receipt evidence](evidence/m1/c6827fd/cli-roundtrip.json).
 - Initial [product CI](https://github.com/itshak/plybridge/actions/runs/47798595408): Linux/macOS headless operations passed; desktop strict Clippy flagged a nested conditional; Windows checkout failed on long Git paths. Corrections are included in c6827fd.
-- [Corrected product matrix](https://github.com/itshak/plybridge/actions/runs/47800215145): status and actual screenshots are acceptance evidence only once completed and inspected.
+- [Corrected product matrix](https://github.com/itshak/plybridge/actions/runs/47800215145), c6827fd: Linux x64 passed full build, CLI round trip, GPUI launch, AT-SPI Start conversion action, Tab and Shift+Tab focus observations, and standalone CLI verification of the actual GUI output. Both Windows jobs passed locked Rust tests but the independent CLI export exposed stack overflow (0xC00000FD).
+- Actual Linux screenshots at c6827fd: [source preview](evidence/m1/c6827fd/linux/desktop-preview.png), [verified conversion](evidence/m1/c6827fd/linux/desktop-completed.png). [Accessibility and parity results](evidence/m1/c6827fd/linux/desktop-smoke.json). These are real X11 captures using the original redistributable regression fixture, not design renders.
+- [Worker-stack correction](https://github.com/itshak/plybridge/commit/d6da0893681456c5bb95cdaef7643eb0343b2509): CLI and GUI native tasks use named 8 MiB worker stacks. [Product matrix](https://github.com/itshak/plybridge/actions/runs/47800673595) independently cleared the previously failing Windows CLI export on both architectures. Complete job results must be checked separately.
+- [Revised workspace and live announcements](https://github.com/itshak/plybridge/commit/21854c0bc08c0b381ae8913e5f7dd7d87572fef4): toolkit live region, theme colors, clearer driver and result labels. [Product matrix](https://github.com/itshak/plybridge/actions/runs/47801351542) records the exact revised code. Earlier screenshots are not evidence of this revised appearance.
 
 ```sh
 cargo +1.100.1 fmt --all --check
