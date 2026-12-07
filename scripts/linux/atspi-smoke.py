@@ -9,9 +9,20 @@ import time
 
 import gi
 gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi  # noqa: E402
+from gi.repository import Atspi, Gio, GLib  # noqa: E402
 
 LIMIT = 500
+
+def activate_test_bus():
+    # Only run inside the disposable CI dbus-run-session, never on a user's desktop.
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    for prop in ("IsEnabled", "ScreenReaderEnabled"):
+        bus.call_sync("org.a11y.Bus", "/org/a11y/bus",
+                      "org.freedesktop.DBus.Properties", "Set",
+                      GLib.Variant("(ssv)", ("org.a11y.Status", prop, GLib.Variant("b", True))),
+                      None, Gio.DBusCallFlags.NONE, 5000, None)
+    return True
+
 
 def app_for_pid(pid):
     desktop = Atspi.get_desktop(0)
@@ -35,7 +46,14 @@ def tree(app):
             name = node.get_name()
             role = node.get_role_name()
             state = node.get_state_set()
-            out.append({"name": name, "role": role,
+            text = ""
+            try:
+                iface = node.get_text_iface()
+                if iface:
+                    text = iface.get_text(0, min(512, iface.get_character_count()))
+            except Exception:
+                pass
+            out.append({"name": name, "text": text, "role": role,
                         "focusable": state.contains(Atspi.StateType.FOCUSABLE),
                         "focused": state.contains(Atspi.StateType.FOCUSED),
                         "showing": state.contains(Atspi.StateType.SHOWING)})
@@ -71,11 +89,14 @@ def perform(app, button, expected):
         while time.monotonic() < deadline:
             time.sleep(0.25)
             data, _ = tree(app)
-            if any(d["name"] == expected or d["name"].startswith(expected + ", ") for d in data):
+            if any(v.strip() == expected or v.startswith(expected + ", ")
+                   for d in data for v in (d["name"] or "", d["text"] or "")):
                 report["state_match"] = True
                 break
         if not report["state_match"]:
             report["reason"] = "Expected accessible state not observed"
+            report["observed_text"] = [{"name": d["name"], "text": d["text"], "role": d["role"]}
+                                       for d in data if d["name"] or d["text"]][:35]
     except Exception as e:
         report["reason"] = str(e)
     return report
@@ -84,10 +105,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--activate-private-bus", action="store_true",
+                        help="Enable AT-SPI on a disposable CI session bus only")
     args = parser.parse_args()
     result = {"kind": "AT-SPI virtual desktop, no Orca speech", "result": "blocked", "steps": []}
     p = None
     try:
+        if args.activate_private_bus:
+            result["test_bus_activated"] = activate_test_bus()
         Atspi.init()
         with args.output.with_suffix(".log").open("w") as log:
             p = subprocess.Popen([str(args.binary.resolve())], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)

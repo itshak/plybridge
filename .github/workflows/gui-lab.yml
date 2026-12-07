@@ -75,7 +75,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GDK_BACKEND: x11
           NO_AT_BRIDGE: '0'
-        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- /usr/bin/python3 scripts/linux/atspi-smoke.py labs/${{ matrix.candidate }}/target/$LAB_PROFILE/plybridge-${{ matrix.candidate }}-probe results/atspi.json
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- /usr/bin/python3 scripts/linux/atspi-smoke.py labs/${{ matrix.candidate }}/target/$LAB_PROFILE/plybridge-${{ matrix.candidate }}-probe results/atspi.json --activate-private-bus
       - name: Upload executable and evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

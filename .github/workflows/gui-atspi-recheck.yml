@@ -1,0 +1,50 @@
+name: GUI AT-SPI artifact recheck
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Successful GUI lab run ID in this repository'
+        required: true
+        default: '47787154518'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  atspi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [gpui, slint, egui, tauri]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gui-${{ matrix.candidate }}-ubuntu-24.04-release
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0t64 libayatana-appindicator3-1 libasound2t64 libxkbcommon-x11-0 libx11-xcb1 libxcb-render0 libxcb-shape0 libxcb-xfixes0 libfontconfig1 mesa-vulkan-drivers libvulkan1 xvfb xauth dbus-x11 at-spi2-core python3-gi gir1.2-atspi-2.0
+          mkdir -p results
+          cp evidence/{compiler,commit,profile}.txt results/
+          tar -xzf evidence/probe.tar.gz -C results
+      - name: Real accessibility action recheck
+        env:
+          NO_AT_BRIDGE: '0'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GDK_BACKEND: x11
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- /usr/bin/python3 scripts/linux/atspi-smoke.py results/plybridge-${{ matrix.candidate }}-probe results/atspi.json --activate-private-bus
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: atspi-${{ matrix.candidate }}
+          path: |
+            results/*.json
+            results/*.log
+            results/*.txt
+          retention-days: 14
