@@ -12,3 +12,5 @@ Run cargo test --locked at root; cargo build --manifest-path labs/<candidate>/Ca
 The synthetic fixture implements bounded paging (maximum 4096 rows), deterministic reverse traversal, cancellable chunked work and an independently checked checksum. Run `cargo run --release --locked --example fixture_smoke` for a JSON diagnostic; manually dispatch Synthetic benchmark smoke for CI evidence. This is only a harness validation, not a measurement of real database or renderer performance. GUI probes will consume the same fixture; full parity still pending.
 
 The first four candidate Cargo.lock files resolved with Rust 1.97.1. The GUI build uses the stable compiler reported in the run; freeze a common toolchain after establishing the actual dependency MSRV. Do not interpret toolchain incompatibility as inferior runtime performance.
+
+Use the [desktop accessibility test plan](accessibility-test-plan.md) for real workflow qualification.
