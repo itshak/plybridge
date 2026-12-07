@@ -426,7 +426,7 @@ impl Render for Workspace {
                     if let Some(path) = path { this.restore_source_focus = true; this.select(path, window, cx); }
                 }))))
                 .child(Label::new(source_label)).child(Label::new(source_info)))
-            .child(div().flex_1().min_h(px(180. * self.scale as f32 / 100.)).child(DataTable::new(&self.table).with_size(Size::Size(px(32. * self.scale as f32 / 100.))).accessibility_label("Source game preview").stripe(true)))
+            .child(div().flex_1().min_h(px(180. * self.scale as f32 / 100.)).child(DataTable::new(&self.table).with_size(gpui_kit::component::Size::Size(px(32. * self.scale as f32 / 100.))).accessibility_label("Source game preview").stripe(true)))
             .child(div().v_flex().gap_1()
                 .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, window, cx| {
                     if let Some(i) = &this.inspection {
