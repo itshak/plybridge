@@ -75,9 +75,10 @@ fn main() -> Result<(), slint::PlatformError> {
     let page = Rc::new(RefCell::new(LabState::default()));
     let columns = HEADERS
         .iter()
-        .map(|title| slint::TableColumn {
-            title: (*title).into(),
-            ..Default::default()
+        .map(|title| {
+            let mut column = slint::TableColumn::default();
+            column.title = (*title).into();
+            column
         })
         .collect::<Vec<_>>();
     ui.set_headers(slint::ModelRc::new(slint::VecModel::from(columns)));

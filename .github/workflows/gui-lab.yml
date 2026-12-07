@@ -3,6 +3,12 @@ on:
   push:
     paths: ['labs/**', 'src/**', 'Cargo.toml', 'scripts/gui_launch_smoke.py', '.github/workflows/gui-lab.yml']
   workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Executable build profile (release for performance)'
+        type: choice
+        options: [debug, release]
+        default: debug
 permissions:
   contents: read
 concurrency:
@@ -14,10 +20,11 @@ jobs:
       fail-fast: false
       matrix:
         candidate: [gpui, slint, egui, tauri]
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04","macos-latest","windows-latest"]' || '["ubuntu-24.04"]') }}
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04","macos-latest","windows-latest","windows-11-vs2026-arm"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
+      LAB_PROFILE: ${{ inputs.profile || 'debug' }}
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
     steps:
@@ -39,7 +46,12 @@ jobs:
           git hash-object labs/${{ matrix.candidate }}/Cargo.lock > results/lock-git-blob.txt
           uname -a > results/host.txt
       - name: Build locked candidate
-        run: cargo +1.100.1 build --manifest-path labs/${{ matrix.candidate }}/Cargo.toml --locked
+        shell: bash
+        run: |
+          flags=()
+          if [ "$LAB_PROFILE" = release ]; then flags+=(--release); fi
+          echo "$LAB_PROFILE" > results/profile.txt
+          cargo +1.100.1 build --manifest-path labs/${{ matrix.candidate }}/Cargo.toml --locked "${flags[@]}"
       - name: Collect executable
         shell: bash
         run: |
@@ -47,7 +59,7 @@ jobs:
           binary=plybridge-$candidate-probe
           if [ "${{ runner.os }}" = Windows ]; then binary=$binary.exe; fi
           mkdir -p results/bin
-          cp "labs/$candidate/target/debug/$binary" results/bin/
+          cp "labs/$candidate/target/$LAB_PROFILE/$binary" results/bin/
           tar -czf results/probe.tar.gz -C results/bin .
           rm -r results/bin
       - name: Virtual X11 launch (diagnostic only)
@@ -55,11 +67,11 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GDK_BACKEND: x11
-        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- python3 scripts/gui_launch_smoke.py labs/${{ matrix.candidate }}/target/debug/plybridge-${{ matrix.candidate }}-probe results/launch.json
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- python3 scripts/gui_launch_smoke.py labs/${{ matrix.candidate }}/target/$LAB_PROFILE/plybridge-${{ matrix.candidate }}-probe results/launch.json
       - name: Upload executable and evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gui-${{ matrix.candidate }}-${{ matrix.os }}
+          name: gui-${{ matrix.candidate }}-${{ matrix.os }}-${{ env.LAB_PROFILE }}
           path: results/
           retention-days: 14
