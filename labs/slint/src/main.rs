@@ -1,10 +1,11 @@
 use plybridge_lab::{
     lab::LabState,
+    preview::CHART,
     table::{HEADERS, TableOrder},
 };
 use std::{cell::RefCell, rc::Rc};
 slint::slint! {
-    import { Button, VerticalBox, HorizontalBox, StandardTableView } from "std-widgets.slint";
+    import { Button, VerticalBox, HorizontalBox, StandardTableView, ProgressIndicator } from "std-widgets.slint";
     export component Probe inherits Window {
         title: "PlyBridge Slint lab";
         preferred-width: 900px;
@@ -12,6 +13,11 @@ slint::slint! {
         in property <string> heading;
         in property <string> status;
         in property <string> selection;
+        in property <string> view: "games";
+        in property <string> board-description;
+        in property <[[string]]> board-rows;
+        in property <[string]> chart-labels;
+        in property <[float]> chart-values;
         in property <[[StandardListViewItem]]> rows;
         in property <[TableColumn]> headers;
         callback navigate(string);
@@ -19,6 +25,40 @@ slint::slint! {
         public function reveal(index: int) { table.set-current-row(index); }
         VerticalBox {
             Text { text: "PlyBridge Slint lab"; }
+            HorizontalBox {
+                Button { text: "Game table"; clicked => { root.navigate("games"); } }
+                Button { text: "Chart preview"; clicked => { root.navigate("chart"); } }
+                Button { text: "Board preview"; clicked => { root.navigate("board"); } }
+            }
+            if root.view == "chart": VerticalBox {
+                Text { text: "Synthetic chart — not measured"; }
+                for label[i] in root.chart-labels: HorizontalBox {
+                    Text { text: label; }
+                    ProgressIndicator { progress: root.chart-values[i]; }
+                }
+            }
+            if root.view == "board": VerticalBox {
+                HorizontalBox {
+                    Button { text: "Flip board"; clicked => { root.navigate("flip"); } }
+                    Button { text: "Next position"; clicked => { root.navigate("position"); } }
+                    Button { text: "Reset board"; clicked => { root.navigate("reset-board"); } }
+                }
+                Text { text: root.board-description; }
+                for rank[r] in root.board-rows: HorizontalBox {
+                    for square[c] in rank: Button {
+                        text: square;
+                        clicked => { root.navigate("square:" + (r * 8 + c)); }
+                    }
+                }
+            }
+            // Keep the table entity alive when switching views.
+            Rectangle {
+              visible: root.view == "games";
+              vertical-stretch: root.view == "games" ? 1 : 0;
+              min-height: root.view == "games" ? 240px : 0px;
+              preferred-height: root.view == "games" ? 400px : 0px;
+              max-height: root.view == "games" ? 100000px : 0px;
+              VerticalLayout {
             HorizontalBox {
                 Button { text: "First"; clicked => { root.navigate("first"); } }
                 Button { text: "Previous"; clicked => { root.navigate("previous"); } }
@@ -40,6 +80,8 @@ slint::slint! {
                 columns: root.headers;
                 rows: root.rows;
                 current-row-changed(index) => { root.selected(index); }
+            }
+              }
             }
         }
     }
@@ -66,12 +108,33 @@ impl slint::Model for Rows {
     }
 }
 fn refresh(ui: &Probe, state: &LabState) {
+    ui.set_view(state.preview().view().name().into());
+    ui.set_board_description(state.preview().description().into());
+    if state.preview().view().name() == "board" {
+        let rows = (0..8)
+            .map(|r| {
+                let cells = (0..8)
+                    .map(|c| slint::SharedString::from(state.preview().square(r * 8 + c).1))
+                    .collect::<Vec<_>>();
+                slint::ModelRc::new(slint::VecModel::from(cells))
+            })
+            .collect::<Vec<_>>();
+        ui.set_board_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    }
     ui.set_heading(format!("{} logical rows", state.order().count()).into());
     ui.set_status(state.status().into());
     ui.set_selection(state.selection_label().into());
 }
 fn main() -> Result<(), slint::PlatformError> {
     let ui = Probe::new()?;
+    ui.set_chart_labels(slint::ModelRc::new(slint::VecModel::from(
+        CHART
+            .map(|(n, v)| slint::SharedString::from(format!("{n}: {v} units")))
+            .to_vec(),
+    )));
+    ui.set_chart_values(slint::ModelRc::new(slint::VecModel::from(
+        CHART.map(|(_, v)| v as f32 / 100.).to_vec(),
+    )));
     let page = Rc::new(RefCell::new(LabState::default()));
     let columns = HEADERS
         .iter()

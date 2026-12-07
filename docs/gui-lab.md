@@ -14,3 +14,20 @@ The synthetic fixture implements bounded paging (maximum 4096 rows), determinist
 The first four candidate Cargo.lock files resolved with Rust 1.97.1. The GUI build uses the stable compiler reported in the run; freeze a common toolchain after establishing the actual dependency MSRV. Do not interpret toolchain incompatibility as inferior runtime performance.
 
 Use the [desktop accessibility test plan](accessibility-test-plan.md) for real workflow qualification.
+
+## Current lab preview
+Virtual table, job controls, chart preview and fixed chessboard
+preview share one logical synthetic fixture. The chart is explicitly
+labeled as synthetic, not measured. Board fixtures are two immutable
+positions (start and after e4), square selection and flip; no chess
+rules engine or production record model is introduced. GUI compilation,
+actual accessible roles, zoom, focus retention and native performance
+must be independently verified. Native file dialogs and packaging
+remain separate uncompleted requirements.
+
+The GUI workflow dispatch offers debug/release artifacts and native
+Windows ARM64 in addition to x64, macOS and Linux. Use release artifacts
+from one revision for performance comparisons. The macOS AX harness
+requires user-granted Accessibility permission and does not claim
+VoiceOver speech capture. Windows scripts require an interactive
+desktop and serial execution.

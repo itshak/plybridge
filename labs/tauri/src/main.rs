@@ -1,10 +1,10 @@
-use plybridge_lab::lab::LabState;
+use plybridge_lab::{lab::LabState, preview::CHART};
 use std::sync::Mutex;
 #[tauri::command]
 fn navigate(
     action: String,
     state: tauri::State<'_, Mutex<LabState>>,
-) -> Result<(usize, usize, String, String, bool, Option<usize>), String> {
+) -> Result<(usize, usize, String, String, bool, Option<usize>, String), String> {
     let mut lab = state
         .lock()
         .map_err(|_| "Navigation state unavailable".to_owned())?;
@@ -17,6 +17,7 @@ fn navigate(
         status,
         running,
         lab.selected(),
+        lab.preview().view().name().to_owned(),
     ))
 }
 #[tauri::command]
@@ -39,10 +40,23 @@ fn visible_rows(
         })
         .collect())
 }
+#[tauri::command]
+fn preview(
+    state: tauri::State<'_, Mutex<LabState>>,
+) -> Result<(String, Vec<(String, String)>, Vec<(String, u32)>), String> {
+    let lab = state
+        .lock()
+        .map_err(|_| "Preview state unavailable".to_owned())?;
+    Ok((
+        lab.preview().description(),
+        (0..64).map(|i| lab.preview().square(i)).collect(),
+        CHART.into_iter().map(|(n, v)| (n.to_owned(), v)).collect(),
+    ))
+}
 fn main() {
     tauri::Builder::default()
         .manage(Mutex::new(LabState::default()))
-        .invoke_handler(tauri::generate_handler![navigate, visible_rows])
+        .invoke_handler(tauri::generate_handler![navigate, visible_rows, preview])
         .run(tauri::generate_context!())
         .expect("run probe");
 }

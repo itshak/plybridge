@@ -83,3 +83,37 @@ Navigation and stable identity selection share TableOrder and LabState.
 A filtered-out selection is invalidated; a retained game ID survives
 reordering. Actual UIA/AX behavior, large-range scrolling, keyboard
 navigation and performance still require the new revision's evidence.
+
+## First interactive desktop evidence (old paginated baseline, 3fcc6f0)
+Native macOS ARM64 test binaries from run 47781861909 launched on an
+Apple Silicon desktop: Tauri (800x600 window), egui (800x632), Slint
+(900x682 after eight seconds). AXIsProcessTrusted returned false;
+neither macOS AX inspection nor actual VoiceOver speech is qualified.
+
+Windows 11 ARM64 interactive session 1, x64 binaries under emulation:
+Tauri exposed 9 named keyboard-focusable UIA buttons, list/listitem
+roles and status regions. Initial smoke: Next, Last and First keyboard
+actions matched row evidence; completion did not match the initial
+1.8 s wait. These initial checks used substring matching and must be
+repeated with the strengthened exact assertion harness.
+
+JAWS 2027.2610.428.400, actual COM speech-history round-trip passed.
+Last focus captured "Last [Button] To activate press Enter." and
+keyboard action matched the last page. Next action matched but speech
+did not include its name; First capture was stale and the action was
+not sent; Start work speech and completion were not confirmed.
+No full JAWS accessibility pass.
+
+NVDA 2026.3.2 ran concurrently with the Tauri probe (not with JAWS).
+Next matched the initial row evidence; a foreground change prevented
+remaining input, and diagnostic log had no matching speech lines.
+No full NVDA pass. A test-started NVDA instance did not exit cleanly;
+further Windows tests were stopped rather than modify elevation or
+reader configuration. Real AT evidence must be acquired again on the
+virtual table and preview revision.
+
+The old-pc AllAloud reference desktop is separate from hosted CI.
+AllAloud's CI replays recorded JAWS evidence and tests its own runtime;
+it is not a hosted live JAWS instance. This lab uses the same FSAPI
+capture principles in a standalone harness. The current server does
+not expose the reference machine's opendesk executable on PATH.

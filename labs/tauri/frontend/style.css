@@ -11,3 +11,8 @@ th:first-child { width: 36%; }
 td button { background: transparent; color: inherit; border: 0; padding: 0; text-align: left; max-width: 100%; }
 tr[aria-selected="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
 tr.spacer td { padding: 0; border: 0; line-height: 0; }
+
+#board { display: grid; grid-template-columns: repeat(8,minmax(54px,1fr)); max-width: 640px; }
+#board button { min-height: 44px; font-size: 17px; }
+#board button.dark { background: #dedede; color: #222; }
+#chart meter { width: 240px; }

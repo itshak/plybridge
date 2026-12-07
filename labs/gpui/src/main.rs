@@ -6,6 +6,7 @@ use gpui_kit::*;
 use plybridge_lab::{
     lab::{JOB_ACTIONS, LabState},
     paging::ACTIONS,
+    preview::{BOARD_ACTIONS, CHART, VIEW_ACTIONS, View},
     table::{HEADERS, TableOrder, WIDTHS},
 };
 #[derive(Default)]
@@ -77,6 +78,76 @@ impl Probe {
 }
 impl Render for Probe {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut views = div().h_flex().gap_2();
+        for (action, label) in VIEW_ACTIONS {
+            views = views.child(Button::new(action).label(label).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.page.action(action);
+                    cx.notify();
+                },
+            )));
+        }
+        if self.page.preview().view() == View::Chart {
+            let mut panel = div()
+                .v_flex()
+                .gap_2()
+                .child(Label::new("Synthetic chart — not measured"));
+            for (name, value) in CHART {
+                panel = panel.child(
+                    div()
+                        .h_flex()
+                        .gap_2()
+                        .child(Label::new(format!("{name}: {value} units")))
+                        .child(div().w(px(value as f32 * 2.4)).h(px(16.)).bg(rgb(0x4678ab))),
+                );
+            }
+            return div()
+                .v_flex()
+                .gap_2()
+                .size_full()
+                .p_4()
+                .child(views)
+                .child(panel)
+                .into_any_element();
+        }
+        if self.page.preview().view() == View::Board {
+            let mut controls = div().h_flex().gap_2();
+            for (action, label) in BOARD_ACTIONS {
+                controls = controls.child(Button::new(action).label(label).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        this.page.action(action);
+                        cx.notify();
+                    },
+                )));
+            }
+            let mut board = div().v_flex().gap_1();
+            for rank in 0..8 {
+                let mut row = div().h_flex().gap_1();
+                for file in 0..8 {
+                    let i = rank * 8 + file;
+                    let (display, label) = self.page.preview().square(i);
+                    row = row.child(
+                        Button::new(("square", i))
+                            .label(label)
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.page.action(&format!("square:{i}"));
+                                cx.notify();
+                            })),
+                    );
+                }
+                board = board.child(row);
+            }
+            return div()
+                .v_flex()
+                .gap_2()
+                .size_full()
+                .p_4()
+                .child(views)
+                .child(controls)
+                .child(Label::new(self.page.preview().description()))
+                .child(board)
+                .into_any_element();
+        }
         let mut controls = div().h_flex().gap_2();
         for (action, label) in ACTIONS {
             controls = controls.child(
@@ -120,6 +191,7 @@ impl Render for Probe {
             .size_full()
             .p_4()
             .child(Label::new("PlyBridge GPUI lab"))
+            .child(views)
             .child(controls)
             .child(jobs)
             .child(Label::new(self.page.status()))
@@ -135,6 +207,7 @@ impl Render for Probe {
                         .stripe(true),
                 ),
             )
+            .into_any_element()
     }
 }
 fn main() {

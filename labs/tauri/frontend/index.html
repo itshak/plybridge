@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css"><title>PlyBridge Tauri lab</title><main><h1>PlyBridge Tauri lab</h1>
-<nav aria-label="Synthetic game navigation">
+<nav aria-label="Lab views"><button data-action="games">Game table</button><button data-action="chart">Chart preview</button><button data-action="board">Board preview</button></nav>
+<section id="games-view"><nav aria-label="Synthetic game navigation">
 <button data-action="first">First</button><button data-action="previous">Previous</button>
 <button data-action="next">Next</button><button data-action="last">Last</button>
 <button data-action="sort">Reverse order</button><button data-action="filter">Toggle even IDs</button>
@@ -12,5 +13,9 @@
 <p id="selection" role="status"></p>
 <div id="viewport"><table id="grid" aria-label="Synthetic games" aria-rowcount="1000001">
 <thead><tr><th scope="col">Game</th><th scope="col">White</th><th scope="col">Black</th><th scope="col">Result</th></tr></thead>
-<tbody id="rows"></tbody></table></div>
+<tbody id="rows"></tbody></table></div></section>
+<section id="chart-view" hidden><h2>Synthetic chart — not measured</h2><div id="chart"></div></section>
+<section id="board-view" hidden><h2>Board preview</h2><nav aria-label="Board controls">
+<button data-action="flip">Flip board</button><button data-action="position">Next position</button><button data-action="reset-board">Reset board</button></nav>
+<p id="board-description" role="status"></p><div id="board" aria-label="Chessboard"></div></section>
 </main><script src="main.js"></script></html>

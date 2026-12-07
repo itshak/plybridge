@@ -10,9 +10,13 @@ pub struct LabState {
     page: PageState,
     job: Job,
     selected: Option<usize>,
+    preview: crate::preview::Preview,
 }
 impl LabState {
     pub fn action(&mut self, action: &str) {
+        if self.preview.action(action) {
+            return;
+        }
         match action {
             "start" => self.job.start(),
             "cancel" => self.job.cancel(),
@@ -42,6 +46,9 @@ impl LabState {
                 }
             }
         }
+    }
+    pub fn preview(&self) -> &crate::preview::Preview {
+        &self.preview
     }
     pub fn order(&self) -> crate::table::TableOrder {
         self.page.order()

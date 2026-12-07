@@ -5,6 +5,7 @@ const viewport = document.querySelector("#viewport");
 const grid = document.querySelector("#grid");
 const job = document.querySelector("#job");
 const selection = document.querySelector("#selection");
+let currentView = "games";
 let queue = Promise.resolve(), count = 0, selected = null, running = false, pollPending = false;
 const height = 24, windowSize = 40;
 let displayedStart = -1, displayedCount = -1, displayedSelection = null;
@@ -13,6 +14,27 @@ function spacer(n) {
   tr.className = "spacer"; tr.setAttribute("aria-hidden", "true");
   const td = document.createElement("td"); td.colSpan = 4;
   td.style.height = (n * height) + "px"; tr.append(td); return tr;
+}
+async function renderPreview(view) {
+  for (const name of ["games","chart","board"]) document.querySelector("#"+name+"-view").hidden = name!==view;
+  if (view==="games") return;
+  const [description,squares,chart] = await invoke("preview");
+  if (view==="chart") {
+    document.querySelector("#chart").replaceChildren(...chart.map(([name,value])=>{
+      const p=document.createElement("p"); p.textContent=name+": "+value+" units ";
+      const meter=document.createElement("meter"); meter.min=0; meter.max=100; meter.value=value;
+      meter.setAttribute("aria-label",name); p.append(meter); return p;
+    }));
+  } else {
+    document.querySelector("#board-description").textContent=description;
+    const board=document.querySelector("#board");
+    const oldFocus=document.activeElement?.dataset?.square;
+    board.replaceChildren(...squares.map(([display,label],i)=>{
+      const b=document.createElement("button"); b.textContent=display; b.setAttribute("aria-label",label);
+      b.className=(Math.floor(i/8)+i%8)%2===0?"light":"dark"; b.dataset.square=String(i); b.addEventListener("click",()=>navigate("square:"+i)); return b;
+    }));
+    if (oldFocus!==undefined) board.querySelector('button[data-square="'+oldFocus+'"]')?.focus({preventScroll:true});
+  }
 }
 async function render(force = false) {
   const start = Math.max(0, Math.min(count - windowSize, Math.floor(viewport.scrollTop / height) - 5));
@@ -44,12 +66,17 @@ async function render(force = false) {
 function navigate(action) {
   queue = queue.then(async () => {
     try {
-      const [n, position, label, progress, active, id] = await invoke("navigate", {action});
+      const [n, position, label, progress, active, id, view] = await invoke("navigate", {action});
       if (job.textContent !== progress) job.textContent = progress;
       if (selection.textContent !== label) selection.textContent = label;
       running = active;
       if (status.textContent !== n + " logical rows") status.textContent = n + " logical rows";
       count = n; selected = id;
+      if (view!==currentView || ["flip","position","reset-board"].includes(action) || action.startsWith("square:")) {
+        currentView=view; await renderPreview(view);
+      }
+      if (view!=="games") return;
+      if (action==="games") await render(true);
       grid.setAttribute("aria-rowcount", String(n+1));
       if (["first","previous","next","last","sort","filter"].includes(action)) {
         // Populate spacers before jumping on the first render.
