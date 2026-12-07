@@ -1,5 +1,7 @@
 name: GUI AT-SPI artifact recheck
 on:
+  push:
+    paths: ['.github/workflows/gui-atspi-recheck.yml']
   workflow_dispatch:
     inputs:
       source_run:
@@ -24,7 +26,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: gui-${{ matrix.candidate }}-ubuntu-24.04-release
-          run-id: ${{ inputs.source_run }}
+          run-id: ${{ inputs.source_run || '47787154518' }}
           github-token: ${{ github.token }}
           path: evidence
       - run: |
