@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! Local conversion orchestration over native records. No chess model of our own.
 pub use plybyte::Cancel;
+mod chessbase;
+pub use chessbase::Coverage as ChessBaseCoverage;
 use plybyte::{
     Error as NativeError, GameId, IndexOptions, NativeDatabase, NativeOptions,
     Result as NativeResult, pgn,
@@ -61,21 +63,37 @@ pub enum Format {
     Pgn,
     #[serde(rename = "plybyte")]
     PlyByte,
+    Cbh,
+    #[serde(rename = "2cbh")]
+    TwoCbh,
+    Cbv,
+    Cbz,
 }
 impl Format {
     pub fn extension(self) -> &'static str {
         match self {
             Self::Pgn => "pgn",
             Self::PlyByte => "plybyte",
+            Self::Cbh => "cbh",
+            Self::TwoCbh => "2cbh",
+            Self::Cbv => "cbv",
+            Self::Cbz => "cbz",
         }
     }
-    pub fn other(self) -> Self {
+    pub fn other(self) -> Option<Self> {
         match self {
-            Self::Pgn => Self::PlyByte,
-            Self::PlyByte => Self::Pgn,
+            Self::Pgn => Some(Self::PlyByte),
+            Self::PlyByte => Some(Self::Pgn),
+            _ => None,
         }
+    }
+    pub fn conversion_available(self) -> bool {
+        matches!(self, Self::Pgn | Self::PlyByte)
     }
     pub fn driver(self) -> Driver {
+        if !self.conversion_available() {
+            return chessbase::driver(self);
+        }
         let mut capabilities = vec![
             Capability::Headers,
             Capability::Moves,
@@ -99,12 +117,14 @@ impl Format {
                     "16 GiB default map bound; 120 second native read lease".into(),
                 ]
             }
+            _ => unreachable!("ChessBase has its own driver"),
         };
         Driver {
             format: self,
             id: match self {
                 Self::Pgn => "plybyte-pgn",
                 Self::PlyByte => "plybyte-native",
+                _ => unreachable!("ChessBase has its own driver"),
             }
             .into(),
             version: "0.3.0+git.d97f754".into(),
@@ -163,6 +183,8 @@ pub struct Inspection {
     pub preview_complete: bool,
     pub native_format_revision: Option<u32>,
     pub warnings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chessbase: Option<ChessBaseCoverage>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plan {
@@ -250,6 +272,9 @@ pub fn detect(path: &Path) -> Result<Format> {
     if !path.metadata()?.is_file() {
         return Err(fail("Source must be a regular file"));
     }
+    if let Some(format) = chessbase::candidate(path) {
+        return Ok(format);
+    }
     let mut prefix = Vec::with_capacity(4096);
     File::open(path)?.take(4096).read_to_end(&mut prefix)?;
     if prefix.get(24..28) == Some(&[0xde, 0xc0, 0xef, 0xbe]) {
@@ -271,7 +296,7 @@ pub fn detect(path: &Path) -> Result<Format> {
         return Ok(Format::PlyByte);
     }
     Err(fail(
-        "Unrecognized binary or non-UTF-8 source; M1 supports PGN and native PlyByte",
+        "Unrecognized binary or non-UTF-8 source; supported conversion formats are PGN and native PlyByte",
     ))
 }
 fn open_read(path: &Path) -> NativeResult<NativeDatabase> {
@@ -318,10 +343,16 @@ fn visit(
             db.close();
             result
         }
+        _ => Err(NativeError::Unsupported(
+            "ChessBase native fidelity adapter is not qualified",
+        )),
     }
 }
 pub fn inspect(path: &Path, format: Format, limit: usize, cancel: &Cancel) -> Result<Inspection> {
     let limit = limit.clamp(1, 200);
+    if !format.conversion_available() {
+        return chessbase::inspect(path, format, limit, cancel);
+    }
     let mut out = Inspection {
         driver: format.driver(),
         record_count: None,
@@ -329,6 +360,7 @@ pub fn inspect(path: &Path, format: Format, limit: usize, cancel: &Cancel) -> Re
         preview_complete: false,
         native_format_revision: None,
         warnings: vec![],
+        chessbase: None,
     };
     let mut stopped = false;
     let mut collect = |r: PlayableRecord| {
@@ -359,6 +391,7 @@ pub fn inspect(path: &Path, format: Format, limit: usize, cancel: &Cancel) -> Re
             db.close();
             result
         }
+        _ => unreachable!("ChessBase inspected separately"),
     };
     match status {
         Ok(()) => {
@@ -398,6 +431,14 @@ pub fn plan(
     destination_format: Format,
     policy: Policy,
 ) -> Result<Plan> {
+    if !destination_format.conversion_available() {
+        return Err(fail("ChessBase writing is not supported"));
+    }
+    if !source_format.conversion_available() {
+        return Err(fail(
+            "ChessBase conversion is not yet qualified: native record fidelity adapter is unavailable",
+        ));
+    }
     if source_format == destination_format {
         return Err(fail("M1 supports conversion between PGN and PlyByte only"));
     }
@@ -672,6 +713,7 @@ fn execute_inner(
                 out.get_ref().sync_all()?;
                 drop(out);
             }
+            _ => return Err(fail("ChessBase writing is not supported")),
         }
         let mut b = Logical::new();
         progress(Progress {

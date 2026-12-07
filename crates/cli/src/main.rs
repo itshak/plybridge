@@ -6,12 +6,34 @@ use std::path::PathBuf;
 enum FileFormat {
     Pgn,
     Plybyte,
+    Cbh,
+    #[value(name = "2cbh")]
+    TwoCbh,
+    Cbv,
+    Cbz,
 }
 impl From<FileFormat> for Format {
     fn from(f: FileFormat) -> Self {
         match f {
             FileFormat::Pgn => Self::Pgn,
             FileFormat::Plybyte => Self::PlyByte,
+            FileFormat::Cbh => Self::Cbh,
+            FileFormat::TwoCbh => Self::TwoCbh,
+            FileFormat::Cbv => Self::Cbv,
+            FileFormat::Cbz => Self::Cbz,
+        }
+    }
+}
+#[derive(Clone, Copy, ValueEnum)]
+enum OutputFormat {
+    Pgn,
+    Plybyte,
+}
+impl From<OutputFormat> for Format {
+    fn from(f: OutputFormat) -> Self {
+        match f {
+            OutputFormat::Pgn => Self::Pgn,
+            OutputFormat::Plybyte => Self::PlyByte,
         }
     }
 }
@@ -44,7 +66,7 @@ enum Command {
         #[arg(long, value_enum)]
         source_format: Option<FileFormat>,
         #[arg(long, value_enum)]
-        destination_format: Option<FileFormat>,
+        destination_format: Option<OutputFormat>,
         /// Explicitly authorize removal of native entity IDs for PGN output.
         #[arg(long)]
         allow_entity_id_loss: bool,
@@ -59,7 +81,7 @@ enum Command {
         #[arg(long, value_enum)]
         source_format: Option<FileFormat>,
         #[arg(long, value_enum)]
-        destination_format: Option<FileFormat>,
+        destination_format: Option<OutputFormat>,
         #[arg(long)]
         allow_entity_id_loss: bool,
     },
@@ -67,7 +89,7 @@ enum Command {
 fn format(path: &std::path::Path, hint: Option<FileFormat>) -> core::Result<Format> {
     hint.map(Into::into).map_or_else(|| core::detect(path), Ok)
 }
-fn output_format(path: &std::path::Path, hint: Option<FileFormat>) -> core::Result<Format> {
+fn output_format(path: &std::path::Path, hint: Option<OutputFormat>) -> core::Result<Format> {
     hint.map(Into::into)
         .map_or_else(|| core::destination_format(path), Ok)
 }
@@ -106,6 +128,12 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                         .map_or("not counted".into(), |n| n.to_string())
                 );
                 println!("Capabilities: {:?}", result.driver.capabilities);
+                if let Some(coverage) = &result.chessbase {
+                    println!(
+                        "ChessBase coverage: {}",
+                        serde_json::to_string_pretty(coverage).expect("serialize coverage")
+                    );
+                }
                 for row in result.preview {
                     println!(
                         "{}  {} – {}  {}  {} plies",
@@ -184,7 +212,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 &source,
                 format(&source, source_format)?,
                 &destination,
-                format(&destination, destination_format)?,
+                output_format(&destination, destination_format)?,
                 policy(allow_entity_id_loss),
                 cancel,
             )?;

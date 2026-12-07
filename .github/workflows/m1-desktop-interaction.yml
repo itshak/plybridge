@@ -40,6 +40,7 @@ jobs:
           git hash-object Cargo.lock > results/linux-test/lock-git-blob.txt
           git hash-object crates/desktop/src/main.rs > results/linux-test/desktop-git-blob.txt
           git hash-object crates/conversion/src/lib.rs > results/linux-test/core-git-blob.txt
+          git hash-object crates/conversion/src/chessbase.rs > results/linux-test/chessbase-git-blob.txt
           git hash-object crates/cli/src/main.rs > results/linux-test/cli-git-blob.txt
           cd results/linux-test
           sha256sum plybridge plybridge-desktop > SHA256SUMS
@@ -63,13 +64,14 @@ jobs:
           test "$(cat results/linux-test/lock-git-blob.txt)" = "$(git hash-object Cargo.lock)"
           test "$(cat results/linux-test/desktop-git-blob.txt)" = "$(git hash-object crates/desktop/src/main.rs)"
           test "$(cat results/linux-test/core-git-blob.txt)" = "$(git hash-object crates/conversion/src/lib.rs)"
+          test "$(cat results/linux-test/chessbase-git-blob.txt)" = "$(git hash-object crates/conversion/src/chessbase.rs)"
           test "$(cat results/linux-test/cli-git-blob.txt)" = "$(git hash-object crates/cli/src/main.rs)"
           cd results/linux-test
           sha256sum -c SHA256SUMS
       - name: Extended keyboard and native chooser qualification
         run: |
           mkdir -p results/extended
-          cp results/linux-test/{commit.txt,lock-git-blob.txt,desktop-git-blob.txt,core-git-blob.txt,cli-git-blob.txt} results/extended/
+          cp results/linux-test/{commit.txt,lock-git-blob.txt,desktop-git-blob.txt,core-git-blob.txt,chessbase-git-blob.txt,cli-git-blob.txt} results/extended/
           git rev-parse HEAD > results/extended/harness-commit.txt
           xvfb-run -a -s '-screen 0 1440x1000x24' dbus-run-session -- /usr/bin/python3 scripts/m1/desktop-extended.py results/linux-test/plybridge-desktop results/linux-test/plybridge results/extended
       - name: Upload actual extended evidence

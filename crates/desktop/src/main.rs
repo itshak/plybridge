@@ -88,6 +88,12 @@ struct Workspace {
     destination_focus: FocusHandle,
     receipt_focus: FocusHandle,
     operation_focus: FocusHandle,
+    smaller_focus: FocusHandle,
+    larger_focus: FocusHandle,
+    appearance_focus: FocusHandle,
+    policy_focus: FocusHandle,
+    scroll: ScrollHandle,
+    focus_subscriptions: Vec<Subscription>,
     restore_source_focus: bool,
     dark: bool,
 }
@@ -96,13 +102,14 @@ impl Workspace {
         window.set_window_title("PlyBridge — Convert");
         let dark = ThemeMode::from(window.appearance()).is_dark();
         Theme::change(ThemeMode::from(window.appearance()), Some(window), cx);
+        Theme::update(cx, |theme| theme.table_head_foreground = theme.foreground);
         let table = cx.new(|cx| TableState::new(Games::default(), window, cx).row_selectable(true));
         let mut this = Self {
             source: None,
             destination: None,
             inspection: None,
             receipt: None,
-            status: "Select a local PGN or PlyByte database to begin.".into(),
+            status: "Select a local chess database to begin.".into(),
             policy: core::Policy::Strict,
             cancel: None,
             table,
@@ -111,9 +118,39 @@ impl Workspace {
             destination_focus: cx.focus_handle(),
             receipt_focus: cx.focus_handle(),
             operation_focus: cx.focus_handle(),
+            smaller_focus: cx.focus_handle(),
+            larger_focus: cx.focus_handle(),
+            appearance_focus: cx.focus_handle(),
+            policy_focus: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
+            focus_subscriptions: Vec::new(),
             restore_source_focus: false,
             dark,
         };
+        // Reveal the start of lower sections at enlarged text sizes, rather than
+        // relying on minimum visibility of a potentially taller-than-viewport section.
+        let table_focus = this.table.read(cx).focus_handle(cx);
+        for (handle, section) in [
+            (this.smaller_focus.clone(), 0),
+            (this.larger_focus.clone(), 0),
+            (this.appearance_focus.clone(), 0),
+            (this.source_focus.clone(), 2),
+            (table_focus, 3),
+            (this.destination_focus.clone(), 4),
+            (this.policy_focus.clone(), 4),
+            (this.operation_focus.clone(), 5),
+            (this.receipt_focus.clone(), 5),
+        ] {
+            this.focus_subscriptions
+                .push(cx.on_focus(&handle, window, move |this, _, cx| {
+                    if this.scale >= 175 && section >= 4 {
+                        this.scroll.scroll_to_top_of_item(section);
+                    } else {
+                        this.scroll.scroll_to_item(section);
+                    }
+                    cx.notify();
+                }));
+        }
         // Optional local source argument for opening files and reproducible runtime tests.
         let mut args = std::env::args_os().skip(1);
         if let Some(source) = args.next() {
@@ -125,7 +162,10 @@ impl Workspace {
     fn set_scale(&mut self, scale: u32, window: &mut Window, cx: &mut Context<Self>) {
         self.scale = scale.clamp(100, 200);
         let size = px(16. * self.scale as f32 / 100.);
-        Theme::update(cx, |theme| theme.font_size = size);
+        Theme::update(cx, |theme| {
+            theme.font_size = size;
+            theme.table_head_foreground = theme.foreground;
+        });
         window.set_rem_size(size);
         self.table.update(cx, |table, cx| {
             table.delegate_mut().1 = self.scale;
@@ -178,7 +218,16 @@ impl Workspace {
         let source = self.source.as_ref().ok_or_else(failure)?;
         let destination = self.destination.as_ref().ok_or_else(failure)?;
         let format = self.inspection.as_ref().ok_or_else(failure)?.driver.format;
-        core::plan(source, format, destination, format.other(), self.policy)
+        core::plan(
+            source,
+            format,
+            destination,
+            format.other().ok_or_else(|| core::Failure {
+                message: "No qualified conversion route for this source.".into(),
+                cancelled: false,
+            })?,
+            self.policy,
+        )
     }
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy() {
@@ -239,7 +288,9 @@ impl Workspace {
                         }
                         match done {
                             Finished::Inspection(Ok(info)) => {
-                                this.status = if this.destination.is_some() {
+                                this.status = if !info.driver.format.conversion_available() {
+                                    "Source inspected. No qualified conversion route."
+                                } else if this.destination.is_some() {
                                     "Source inspected. Review the destination and start conversion."
                                 } else {
                                     "Source inspected. Choose a new destination."
@@ -309,7 +360,9 @@ impl Render for Workspace {
             self.inspection
                 .as_ref()
                 .map_or("Choose a source first".into(), |i| {
-                    let target = i.driver.format.other().driver();
+                    let Some(target) = i.driver.format.other().map(core::Format::driver) else {
+                        return "Inspection only — no qualified conversion route".into();
+                    };
                     format!(
                         "Output: {}  •  {} {}",
                         target.format.extension(),
@@ -323,21 +376,43 @@ impl Render for Workspace {
             .is_some_and(|i| i.driver.format == core::Format::PlyByte);
         let mut details = div()
             .v_flex()
+            .flex_shrink_0()
             .gap_1()
             .p_3()
             .rounded_md()
             .bg(cx.theme().muted);
         if let Some(i) = &self.inspection {
-            details = details.child(Label::new("Fidelity and format capabilities").font_semibold())
-                .child(Label::new("Headers, moves, comments, NAGs, nested variations, custom starts, Chess960 and null moves."));
+            details = details.child(Label::new("Fidelity and format capabilities").font_semibold());
+            if let Some(c) = &i.chessbase {
+                details = details.child(Label::new(format!(
+                    "Generation: {} • observed header version: {:?}",
+                    c.generation, c.observed_header_version
+                )));
+                for (kind, count) in &c.record_kinds {
+                    details = details.child(Label::new(format!("{kind}: {count}")));
+                }
+                details = details.child(Label::new(format!(
+                    "Annotation references: {:?}; payload coverage: {}",
+                    c.annotation_references, c.annotation_payload_coverage
+                )));
+                if let Some(count) = c.archive_members {
+                    details = details.child(Label::new(format!("Archive members: {count}")));
+                    for name in &c.archive_member_preview {
+                        details = details.child(Label::new(name.clone()));
+                    }
+                }
+            } else {
+                details = details.child(Label::new("Headers, moves, comments, NAGs, nested variations, custom starts, Chess960 and null moves."));
+            }
             for (index, message) in i.driver.limitations.iter().chain(&i.warnings).enumerate() {
                 details = details.child(Label::new(message.clone()).id(("source-detail", index)));
             }
-            let destination_driver = i.driver.format.other().driver();
-            for (index, message) in destination_driver.limitations.iter().enumerate() {
-                details = details.child(
-                    Label::new(format!("Output: {message}")).id(("destination-detail", index)),
-                );
+            if let Some(destination_driver) = i.driver.format.other().map(core::Format::driver) {
+                for (index, message) in destination_driver.limitations.iter().enumerate() {
+                    details = details.child(
+                        Label::new(format!("Output: {message}")).id(("destination-detail", index)),
+                    );
+                }
             }
         }
         if let Some(r) = &self.receipt {
@@ -357,7 +432,7 @@ impl Render for Workspace {
                 )));
             }
         }
-        let mut actions = div().h_flex().gap_2();
+        let mut actions = div().h_flex().flex_wrap().gap_2();
         if busy {
             actions = actions.child(
                 Button::new("cancel")
@@ -377,7 +452,12 @@ impl Render for Workspace {
                     .label("Start conversion")
                     .track_focus(&self.operation_focus)
                     .primary()
-                    .disabled(self.inspection.is_none() || self.destination.is_none())
+                    .disabled(
+                        self.inspection
+                            .as_ref()
+                            .is_none_or(|i| !i.driver.format.conversion_available())
+                            || self.destination.is_none(),
+                    )
                     .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
             );
         }
@@ -405,32 +485,32 @@ impl Render for Workspace {
                     })),
             );
         }
-        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
-            .child(div().h_flex().flex_wrap().justify_between().items_center()
+        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().track_scroll(&self.scroll).p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
+            .child(div().h_flex().flex_shrink_0().flex_wrap().justify_between().items_center()
                 .child(div().text_2xl().font_semibold().child("PlyBridge"))
                 .child(div().h_flex().flex_wrap().gap_2().items_center()
                     .child(Label::new(format!("Text size {}%", self.scale)))
-                    .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale.saturating_sub(25), w, cx); })))
-                    .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale + 25, w, cx); })))
-                    .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).on_click(cx.listener(|this, _, w, cx| {
+                    .child(Button::new("smaller").label("Smaller text").track_focus(&self.smaller_focus).on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale.saturating_sub(25), w, cx); })))
+                    .child(Button::new("larger").label("Larger text").track_focus(&self.larger_focus).on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale + 25, w, cx); })))
+                    .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).track_focus(&self.appearance_focus).on_click(cx.listener(|this, _, w, cx| {
                         this.dark = !this.dark;
                         Theme::change(if this.dark { ThemeMode::Dark } else { ThemeMode::Light }, Some(w), cx);
                         this.set_scale(this.scale, w, cx);
                     })))))
 
             .child(Label::new("Convert chess databases locally • Verify before publishing"))
-            .child(div().v_flex().gap_1()
+            .child(div().v_flex().flex_shrink_0().gap_1()
                 .child(div().h_flex().gap_3().items_center().child(Label::new("1. Source").font_semibold()).child(Button::new("source").label("Open source…").track_focus(&self.source_focus).disabled(busy).on_click(cx.listener(|this, _, window, cx| {
-                    let path = rfd::FileDialog::new().set_title("PlyBridge — Open source").set_parent(window).add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file();
+                    let path = rfd::FileDialog::new().set_title("PlyBridge — Open source").set_parent(window).add_filter("Chess databases", &["pgn", "plybyte", "pb", "cbh", "2cbh", "cbv", "cbz"]).pick_file();
                     this.source_focus.focus(window, cx);
                     if let Some(path) = path { this.restore_source_focus = true; this.select(path, window, cx); }
                 }))))
                 .child(Label::new(source_label)).child(Label::new(source_info)))
-            .child(div().flex_1().min_h(px(180. * self.scale as f32 / 100.)).child(DataTable::new(&self.table).with_size(gpui_kit::component::Size::Size(px(32. * self.scale as f32 / 100.))).accessibility_label("Source game preview").stripe(true)))
-            .child(div().v_flex().gap_1()
-                .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, window, cx| {
-                    if let Some(i) = &this.inspection {
-                        let ext = i.driver.format.other().extension();
+            .child(div().flex_1().flex_shrink_0().min_h(px(180. * self.scale as f32 / 100.)).child(DataTable::new(&self.table).with_size(gpui_kit::component::Size::Size(px(32. * self.scale as f32 / 100.))).accessibility_label("Source game preview").stripe(true)))
+            .child(div().v_flex().flex_shrink_0().gap_1()
+                .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.as_ref().is_none_or(|i| !i.driver.format.conversion_available())).on_click(cx.listener(|this, _, window, cx| {
+                    if let Some(target) = this.inspection.as_ref().and_then(|i| i.driver.format.other()) {
+                        let ext = target.extension();
                         let path = rfd::FileDialog::new().set_title("PlyBridge — Choose destination").set_parent(window).add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file();
                         this.destination_focus.focus(window, cx);
                         if let Some(path) = path {
@@ -442,11 +522,11 @@ impl Render for Workspace {
                 }))))
                 .child(Label::new(dest_label)).child(Label::new(destination_info))
                 .child(Label::new(if self.policy == core::Policy::Strict { "Fidelity: Strict (default; fail on unsupported content)" } else { "Fidelity: Allow removal of native entity IDs only" }))
-                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
+                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).track_focus(&self.policy_focus).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
                     this.policy = if this.policy == core::Policy::Strict { core::Policy::DropEntityIds } else { core::Policy::Strict };
                     cx.notify();
                 })))))
-            .child(div().v_flex().gap_2().p_3().rounded_md().border_1().border_color(cx.theme().border)
+            .child(div().v_flex().flex_shrink_0().gap_2().p_3().rounded_md().border_1().border_color(cx.theme().border)
                 .child(Label::new("3. Conversion and verification").font_semibold())
                 .child(actions)
                 .child(LiveRegion::new("conversion-status", self.status.clone()).font_semibold()))
