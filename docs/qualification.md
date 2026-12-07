@@ -208,3 +208,15 @@ a stable (&str,usize) chart series ID in 6af34ca. The follow-up
 Slint settings view uses a scroll container and Tauri initial
 settings text has an explicit accessible label. These fixes require
 their own qualification, not retroactive passes.
+
+## Exploratory lab closure — 2026-12-07
+Final revision a514b45: [GUI run 47792900200](https://github.com/itshak/plybridge/actions/runs/47792900200)
+completed successfully. Actual downloaded AT-SPI JSON confirms GPUI,
+Slint, egui and Tauri each 13/13 extended debug action/state checks.
+[Correctness run 47792900282](https://github.com/itshak/plybridge/actions/runs/47792900282)
+also succeeded. Evidence is preserved under evidence/gui-lab/a514b45.
+The owner accepts GPUI Kit for development and explicitly defers
+remaining comprehensive qualification. This closes comparative research,
+not production accessibility or packaging acceptance. See gui-decision.md
+and roadmap.md. No Mac Accessibility settings were changed. No generated
+mockup is presented as a screenshot.

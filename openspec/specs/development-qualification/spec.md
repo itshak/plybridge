@@ -1,4 +1,9 @@
-## ADDED Requirements
+# development-qualification Specification
+
+## Purpose
+Ensure reproducible development, independent GUI evidence, explicit accessibility release gates and fair benchmark reporting. Record the accepted GPUI Kit development decision without treating deferred production qualification as passed.
+
+## Requirements
 
 ### Requirement: Reproducible development
 The project SHALL validate specifications and run correctness checks on the core.
@@ -27,3 +32,12 @@ The project SHALL disclose affiliations and publish complete reproducible compar
 #### Scenario: Unsupported query
 - **WHEN** equivalent semantics cannot be executed
 - **THEN** mark unsupported rather than a measured performance win.
+
+### Requirement: Development toolkit selection
+The production desktop application SHALL use GPUI Kit as the selected
+development toolkit, with an independent shared conversion core.
+Comparative probes SHALL remain available as laboratory tools.
+
+#### Scenario: Product development starts before complete release qualification
+- **WHEN** the owner accepts the comparative evidence and defers remaining qualification
+- **THEN** development may proceed with GPUI Kit, and deferred tests remain open release gates with explicit evidence status.

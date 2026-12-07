@@ -1,0 +1,1220 @@
+{
+  "kind": "AT-SPI virtual desktop, no Orca speech",
+  "result": "tested",
+  "steps": [
+    {
+      "button": "Next",
+      "expected": "Synthetic game 21",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Last",
+      "expected": "Synthetic game 1000000",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "First",
+      "expected": "Synthetic game 1",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Start work",
+      "expected": "Completed: 1000000 / 1000000; checksum 500000500000",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Chart preview",
+      "expected": "Import: 80 units",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Board preview",
+      "expected": "Starting position; White to move. White at bottom. No square selected.",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Flip board",
+      "expected": "Starting position; White to move. Black at bottom. No square selected.",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Game table",
+      "expected": "1000000 logical rows",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Toggle even IDs",
+      "expected": "500000 logical rows",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Toggle even IDs",
+      "expected": "1000000 logical rows",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "Settings",
+      "expected": "Text scale 100%",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "150% text",
+      "expected": "Text scale 150%",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    },
+    {
+      "button": "100% text",
+      "expected": "Text scale 100%",
+      "action": true,
+      "state_match": true,
+      "action_name": "click"
+    }
+  ],
+  "test_bus_activated": true,
+  "tree": [
+    {
+      "name": "plybridge-gpui-probe",
+      "text": "",
+      "role": "application",
+      "focusable": false,
+      "focused": false,
+      "showing": false
+    },
+    {
+      "name": "PlyBridge GPUI lab",
+      "text": "",
+      "role": "frame",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "PlyBridge GPUI lab",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Game table",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Chart preview",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Board preview",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Settings",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "First",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Previous",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Next",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Last",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Reverse order",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Toggle even IDs",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Start work",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Cancel work",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Refresh progress",
+      "text": "",
+      "role": "push button",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Idle",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1000000 logical rows",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "No game selected",
+      "text": "",
+      "role": "label",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic games",
+      "text": "",
+      "role": "table",
+      "focusable": true,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 1, White 1, Black 501, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 2, White 2, Black 502, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 3, White 3, Black 503, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 4, White 4, Black 504, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 5, White 5, Black 505, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 6, White 6, Black 506, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 7, White 7, Black 507, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 8, White 8, Black 508, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 9, White 9, Black 509, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 10, White 10, Black 510, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 11, White 11, Black 511, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 12, White 12, Black 512, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 13, White 13, Black 513, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 14, White 14, Black 514, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 15, White 15, Black 515, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 16, White 16, Black 516, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 17, White 17, Black 517, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 18, White 18, Black 518, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 19, White 19, Black 519, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 20, White 20, Black 520, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 21, White 21, Black 521, 1/2-1/2",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 22, White 22, Black 522, 1-0",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 23, White 23, Black 523, 0-1",
+      "text": "",
+      "role": "table row",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Game",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Result",
+      "text": "",
+      "role": "column header",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 501",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 502",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 3",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 503",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 4",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 4",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 504",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 5",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 5",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 505",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 6",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 6",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 506",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 7",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 7",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 507",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 8",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 8",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 508",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 9",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 9",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 509",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 10",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 10",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 510",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 11",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 11",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 511",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 12",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 12",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 512",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 13",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 13",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 513",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 14",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 14",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 514",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 15",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 15",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 515",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 16",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 16",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 516",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 17",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 17",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 517",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 18",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 18",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 518",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 19",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 19",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 519",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 20",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 20",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 520",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 21",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 21",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 521",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1/2-1/2",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 22",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 22",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 522",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "1-0",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Synthetic game 23",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "White 23",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "Black 523",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    },
+    {
+      "name": "0-1",
+      "text": "",
+      "role": "table cell",
+      "focusable": false,
+      "focused": false,
+      "showing": true
+    }
+  ]
+}

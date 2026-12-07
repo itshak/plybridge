@@ -1,5 +1,5 @@
 ## Context
-No GUI selected.
+Exploration complete; GPUI Kit selected for development on 2026-12-07. Remaining release qualification is deferred to qualify-production-desktop, not waived.
 
 ## Goals / Non-Goals
 Reproducible build and actual desktop qualification, not shipping a converter or deciding on compile times.
