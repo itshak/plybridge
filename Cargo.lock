@@ -920,7 +920,7 @@ dependencies = [
 [[package]]
 name = "cbvault"
 version = "0.5.1"
-source = "git+https://github.com/itshak/cbvault.git?rev=7934311f4249e058b1d2a0f1dae7caa4b86102ae#7934311f4249e058b1d2a0f1dae7caa4b86102ae"
+source = "git+https://github.com/itshak/cbvault.git?rev=01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc#01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc"
 dependencies = [
  "cbvault-chess",
  "cbvault-format",
@@ -934,7 +934,7 @@ dependencies = [
 [[package]]
 name = "cbvault-chess"
 version = "0.5.1"
-source = "git+https://github.com/itshak/cbvault.git?rev=7934311f4249e058b1d2a0f1dae7caa4b86102ae#7934311f4249e058b1d2a0f1dae7caa4b86102ae"
+source = "git+https://github.com/itshak/cbvault.git?rev=01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc#01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc"
 dependencies = [
  "cbvault-format",
  "gigachess",
@@ -943,7 +943,7 @@ dependencies = [
 [[package]]
 name = "cbvault-format"
 version = "0.5.1"
-source = "git+https://github.com/itshak/cbvault.git?rev=7934311f4249e058b1d2a0f1dae7caa4b86102ae#7934311f4249e058b1d2a0f1dae7caa4b86102ae"
+source = "git+https://github.com/itshak/cbvault.git?rev=01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc#01efaf3f7d1ab5dbba572ef10ecb0ffaeb87e4dc"
 dependencies = [
  "memmap2",
 ]
@@ -986,7 +986,7 @@ dependencies = [
 [[package]]
 name = "chessdb"
 version = "0.2.1"
-source = "git+https://github.com/itshak/chessdb.git?rev=6585e13795940107b1fe2a909398cf10e8bc9a00#6585e13795940107b1fe2a909398cf10e8bc9a00"
+source = "git+https://github.com/itshak/chessdb.git?rev=9fbcb16882f4b3f967b1299a9bbcb98453e3647c#9fbcb16882f4b3f967b1299a9bbcb98453e3647c"
 dependencies = [
  "gigachess",
  "serde",
@@ -5392,7 +5392,7 @@ version = "0.0.1"
 [[package]]
 name = "plybyte"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "cbvault",
  "cbvault-format",
@@ -5406,7 +5406,7 @@ dependencies = [
 [[package]]
 name = "plybyte-core"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5416,7 +5416,7 @@ dependencies = [
 [[package]]
 name = "plybyte-heed3"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "aead",
  "bitflags 2.13.2",
@@ -5435,7 +5435,7 @@ dependencies = [
 [[package]]
 name = "plybyte-index"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5451,7 +5451,7 @@ dependencies = [
 [[package]]
 name = "plybyte-lmdb-sys"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "cc",
  "libc",
@@ -5460,7 +5460,7 @@ dependencies = [
 [[package]]
 name = "plybyte-native"
 version = "0.3.0"
-source = "git+https://github.com/forceply/plybyte.git?rev=4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc#4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc"
+source = "git+https://github.com/forceply/plybyte.git?rev=9fa3918f2c8de299f76d912070ef62c864dfdba5#9fa3918f2c8de299f76d912070ef62c864dfdba5"
 dependencies = [
  "bincode",
  "chessdb",

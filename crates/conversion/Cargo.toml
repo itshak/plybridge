@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 chessdb = { version = "0.2.1", features = ["serde"] }
-plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "4408d6ef7dbd2b4f7173bb6bc61ee6cd918f84cc", features = ["cbvault"] }
+plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "9fa3918f2c8de299f76d912070ef62c864dfdba5", features = ["cbvault"] }
 cbvault = "0.5.1"
 cbvault-format = "0.5.1"
 serde = { version = "1", features = ["derive"] }

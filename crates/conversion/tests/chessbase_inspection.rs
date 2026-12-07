@@ -160,14 +160,14 @@ fn direct_native_conversion_both_generations_and_destinations() {
             assert_eq!(r.written_records, 1);
             assert!(r.verification.as_ref().unwrap().equal);
             let coverage = r.losses.native_source.as_ref().unwrap();
-            assert_eq!(coverage.catalogue.games, 1);
+            assert_eq!(coverage.catalogue.active.games, 1);
             assert_eq!(coverage.catalogue.selected, 1);
             assert!(coverage.projection.metadata_coverage_incomplete);
             if format == Format::TwoCbh {
-                assert_eq!(coverage.catalogue.inactive, 1);
+                assert_eq!(coverage.catalogue.marked_deleted.total(), 1);
                 assert_eq!(coverage.projection.source_items, 2);
             } else {
-                assert_eq!(coverage.catalogue.guiding_texts, 1);
+                assert_eq!(coverage.catalogue.active.guiding_texts, 1);
             }
             let v = verify(
                 &path,

@@ -333,6 +333,11 @@ fn visit_native<S: RecordStream>(
     mut f: impl FnMut(PlayableRecord, S::Coverage) -> NativeResult<()>,
 ) -> std::result::Result<RecordCatalogue, S::Error> {
     session.stream_records(chessdb::query::Eligibility::GamesAndAnalysis, |r| {
+        if r.state != chessdb::lifecycle::RecordState::Active {
+            return Err(NativeError::Unsupported(
+                "nonactive record transfer requires explicit policy".into(),
+            ));
+        }
         f(r.record, r.coverage)
     })
 }

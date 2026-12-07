@@ -435,7 +435,7 @@ impl Render for Workspace {
             if let Some(native) = &r.losses.native_source {
                 let c = &native.catalogue;
                 let p = &native.projection;
-                details=details.child(Label::new(format!("Native projection: {} selected; {} guiding texts, {} inactive, {} nonplayable slots excluded.",c.selected,c.guiding_texts,c.inactive,c.nonplayable)));
+                details=details.child(Label::new(format!("Native projection: {} selected; {} guiding texts, {} marked-deleted, {} nonplayable slots excluded.",c.selected,c.active.guiding_texts,c.marked_deleted.total(),c.active.nonplayable)));
                 details=details.child(Label::new(format!("Annotation items: {} read, {} text, {} symbols, {} unrepresented, {} unresolved.",p.source_items,p.text_items,p.symbol_items,p.unrepresented_items,p.unresolved_attachments)));
                 details=details.child(Label::new(format!("Record text relocated: {}; language labels not stored: {}; symbol roles not stored: {}; metadata coverage incomplete: {}.",p.record_text_relocated,p.language_labels_not_stored,p.symbol_roles_not_stored,p.metadata_coverage_incomplete)));
             }
