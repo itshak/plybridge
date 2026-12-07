@@ -4,7 +4,7 @@ use gpui_kit::component::table::{Column, DataTable, TableDelegate, TableEvent, T
 use gpui_kit::component::*;
 use gpui_kit::*;
 use plybridge_lab::{
-    lab::{JOB_ACTIONS, LabState},
+    lab::{JOB_ACTIONS, LabState, SETTINGS_ACTIONS},
     paging::ACTIONS,
     preview::{BOARD_ACTIONS, CHART, VIEW_ACTIONS, View},
     table::{HEADERS, TableOrder, WIDTHS},
@@ -47,6 +47,7 @@ struct Probe {
 }
 impl Probe {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        window.set_window_title("PlyBridge GPUI lab");
         let table = cx.new(|cx| TableState::new(Games::default(), window, cx).row_selectable(true));
         let subscription = cx.subscribe(&table, |this, _, event: &TableEvent, cx| {
             if let TableEvent::SelectRow(position) = event {
@@ -66,11 +67,16 @@ impl Probe {
     fn navigate(&mut self, action: &str, cx: &mut Context<Self>) {
         self.page.action(action);
         let order = self.page.order();
-        let position = self.page.selection_position().unwrap_or(self.page.offset());
+        let selection = self.page.selection_position();
+        let position = selection.unwrap_or(self.page.offset());
         self.table.update(cx, |table, cx| {
             table.delegate_mut().order = order;
             table.refresh(cx);
-            table.set_selected_row(position, cx);
+            if let Some(selected) = selection {
+                table.set_selected_row(selected, cx);
+            } else {
+                table.clear_selection(cx);
+            }
             table.scroll_to_row(position, cx);
         });
         cx.notify();
@@ -87,6 +93,35 @@ impl Render for Probe {
                 },
             )));
         }
+        if self.page.preview().view() == View::Settings {
+            let mut panel = div()
+                .v_flex()
+                .gap_2()
+                .child(Label::new(self.page.scale_label()))
+                .child(Label::new(self.page.dialog_status().to_owned()));
+            for (action, label) in SETTINGS_ACTIONS {
+                panel = panel.child(Button::new(action).label(label).on_click(cx.listener(
+                    move |this, _, window, cx| {
+                        if let Some(dialog) = plybridge_native_dialogs::Action::parse(action) {
+                            this.page
+                                .set_dialog_status(plybridge_native_dialogs::run(dialog));
+                        } else {
+                            this.page.action(action);
+                            window.set_rem_size(px(16. * this.page.scale() as f32 / 100.));
+                        }
+                        cx.notify();
+                    },
+                )));
+            }
+            return div()
+                .v_flex()
+                .gap_2()
+                .size_full()
+                .p_4()
+                .child(views)
+                .child(panel)
+                .into_any_element();
+        }
         if self.page.preview().view() == View::Chart {
             let mut panel = div()
                 .v_flex()
@@ -97,7 +132,9 @@ impl Render for Probe {
                     div()
                         .h_flex()
                         .gap_2()
-                        .child(Label::new(format!("{name}: {value} units")))
+                        .child(
+                            Label::new(format!("{name}: {value} units")).id(("chart-label", name)),
+                        )
                         .child(div().w(px(value as f32 * 2.4)).h(px(16.)).bg(rgb(0x4678ab))),
                 );
             }

@@ -4,7 +4,19 @@ use std::sync::Mutex;
 fn navigate(
     action: String,
     state: tauri::State<'_, Mutex<LabState>>,
-) -> Result<(usize, usize, String, String, bool, Option<usize>, String), String> {
+) -> Result<
+    (
+        usize,
+        usize,
+        String,
+        String,
+        bool,
+        Option<usize>,
+        String,
+        u32,
+    ),
+    String,
+> {
     let mut lab = state
         .lock()
         .map_err(|_| "Navigation state unavailable".to_owned())?;
@@ -18,6 +30,7 @@ fn navigate(
         running,
         lab.selected(),
         lab.preview().view().name().to_owned(),
+        lab.scale(),
     ))
 }
 #[tauri::command]
@@ -53,10 +66,21 @@ fn preview(
         CHART.into_iter().map(|(n, v)| (n.to_owned(), v)).collect(),
     ))
 }
+#[tauri::command]
+async fn native_dialog(action: String) -> Result<String, String> {
+    let action =
+        plybridge_native_dialogs::Action::parse(&action).ok_or("Unknown file dialog action")?;
+    Ok(plybridge_native_dialogs::run_async(action).await)
+}
 fn main() {
     tauri::Builder::default()
         .manage(Mutex::new(LabState::default()))
-        .invoke_handler(tauri::generate_handler![navigate, visible_rows, preview])
+        .invoke_handler(tauri::generate_handler![
+            navigate,
+            visible_rows,
+            preview,
+            native_dialog
+        ])
         .run(tauri::generate_context!())
         .expect("run probe");
 }

@@ -13,7 +13,7 @@ function statusText(node, value) {
   }
 }
 let queue = Promise.resolve(), count = 0, selected = null, running = false, pollPending = false;
-const height = 24, windowSize = 40;
+let height = 24; const windowSize = 40;
 let displayedStart = -1, displayedCount = -1, displayedSelection = null;
 function spacer(n) {
   const tr = document.createElement("tr");
@@ -22,8 +22,8 @@ function spacer(n) {
   td.style.height = (n * height) + "px"; tr.append(td); return tr;
 }
 async function renderPreview(view) {
-  for (const name of ["games","chart","board"]) document.querySelector("#"+name+"-view").hidden = name!==view;
-  if (view==="games") return;
+  for (const name of ["games","chart","board","settings"]) document.querySelector("#"+name+"-view").hidden = name!==view;
+  if (view==="games" || view==="settings") return;
   const [description,squares,chart] = await invoke("preview");
   if (view==="chart") {
     document.querySelector("#chart").replaceChildren(...chart.map(([name,value])=>{
@@ -72,12 +72,23 @@ async function render(force = false) {
 function navigate(action) {
   queue = queue.then(async () => {
     try {
-      const [n, position, label, progress, active, id, view] = await invoke("navigate", {action});
+      if (["open-source","export-report"].includes(action)) {
+        statusText(document.querySelector("#dialog-status"),await invoke("native_dialog",{action}));
+        return;
+      }
+      const [n, position, label, progress, active, id, view, scale] = await invoke("navigate", {action});
       statusText(job,progress);
       statusText(selection,label);
       running = active;
       statusText(status,n+" logical rows");
       count = n; selected = id;
+      if (action.startsWith("scale:")) {
+        document.documentElement.style.fontSize=16*scale/100+"px";
+        height=24*scale/100;
+        document.documentElement.style.setProperty("--row-height",height+"px");
+        displayedStart=-1;
+        statusText(document.querySelector("#scale-status"),"Text scale "+scale+"%");
+      }
       if (view!==currentView || ["flip","position","reset-board"].includes(action) || action.startsWith("square:")) {
         currentView=view; await renderPreview(view);
       }

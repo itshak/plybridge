@@ -1,5 +1,5 @@
 use plybridge_lab::{
-    lab::{JOB_ACTIONS, LabState},
+    lab::{JOB_ACTIONS, LabState, SETTINGS_ACTIONS},
     paging::ACTIONS,
     preview::{BOARD_ACTIONS, CHART, VIEW_ACTIONS, View},
     table::{HEADERS, WIDTHS},
@@ -56,6 +56,22 @@ impl eframe::App for Probe {
                         }
                     }
                 });
+                return;
+            }
+            View::Settings => {
+                ui.label(self.page.scale_label());
+                ui.label(self.page.dialog_status());
+                for (action, label) in SETTINGS_ACTIONS {
+                    if ui.button(label).clicked() {
+                        if let Some(dialog) = plybridge_native_dialogs::Action::parse(action) {
+                            self.page
+                                .set_dialog_status(plybridge_native_dialogs::run(dialog));
+                        } else {
+                            self.page.action(action);
+                            ui.ctx().set_zoom_factor(self.page.scale() as f32 / 100.);
+                        }
+                    }
+                }
                 return;
             }
             View::Games => {}

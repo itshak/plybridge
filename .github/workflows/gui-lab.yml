@@ -45,6 +45,8 @@ jobs:
           git rev-parse HEAD > results/commit.txt
           git hash-object labs/${{ matrix.candidate }}/Cargo.lock > results/lock-git-blob.txt
           uname -a > results/host.txt
+      - name: Native file helper safety tests
+        run: cargo +1.100.1 test --manifest-path labs/native-dialogs/Cargo.toml --locked
       - name: Build locked candidate
         shell: bash
         run: |
@@ -75,7 +77,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GDK_BACKEND: x11
           NO_AT_BRIDGE: '0'
-        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- /usr/bin/python3 scripts/linux/atspi-smoke.py labs/${{ matrix.candidate }}/target/$LAB_PROFILE/plybridge-${{ matrix.candidate }}-probe results/atspi.json --activate-private-bus
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- /usr/bin/python3 scripts/linux/atspi-smoke.py labs/${{ matrix.candidate }}/target/$LAB_PROFILE/plybridge-${{ matrix.candidate }}-probe results/atspi.json --activate-private-bus --extended
       - name: Upload executable and evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css"><title>PlyBridge Tauri lab</title><main><h1>PlyBridge Tauri lab</h1>
-<nav aria-label="Lab views"><button data-action="games">Game table</button><button data-action="chart">Chart preview</button><button data-action="board">Board preview</button></nav>
+<nav aria-label="Lab views"><button data-action="games">Game table</button><button data-action="chart">Chart preview</button><button data-action="board">Board preview</button><button data-action="settings">Settings</button></nav>
 <section id="games-view"><nav aria-label="Synthetic game navigation">
 <button data-action="first">First</button><button data-action="previous">Previous</button>
 <button data-action="next">Next</button><button data-action="last">Last</button>
@@ -18,4 +18,7 @@
 <section id="board-view" hidden><h2>Board preview</h2><nav aria-label="Board controls">
 <button data-action="flip">Flip board</button><button data-action="position">Next position</button><button data-action="reset-board">Reset board</button></nav>
 <p id="board-description" role="status"></p><div id="board" aria-label="Chessboard"></div></section>
+<section id="settings-view" hidden><h2>Settings</h2><p id="scale-status" role="status">Text scale 100%</p>
+<nav aria-label="Text scale"><button data-action="scale:100">100% text</button><button data-action="scale:150">150% text</button><button data-action="scale:200">200% text</button></nav>
+<nav aria-label="File dialogs"><button data-action="open-source">Open source</button><button data-action="export-report">Export report</button></nav><p id="dialog-status" role="status">No file dialog result</p></section>
 </main><script src="main.js"></script></html>

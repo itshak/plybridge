@@ -1,5 +1,12 @@
 //! Shared GUI action contract and independent background worker.
 use crate::{job::Job, paging::PageState};
+pub const SETTINGS_ACTIONS: [(&str, &str); 5] = [
+    ("scale:100", "100% text"),
+    ("scale:150", "150% text"),
+    ("scale:200", "200% text"),
+    ("open-source", "Open source"),
+    ("export-report", "Export report"),
+];
 pub const JOB_ACTIONS: [(&str, &str); 3] = [
     ("start", "Start work"),
     ("cancel", "Cancel work"),
@@ -11,6 +18,8 @@ pub struct LabState {
     job: Job,
     selected: Option<usize>,
     preview: crate::preview::Preview,
+    scale: Option<u32>,
+    dialog: Option<String>,
 }
 impl LabState {
     pub fn action(&mut self, action: &str) {
@@ -21,6 +30,9 @@ impl LabState {
             "start" => self.job.start(),
             "cancel" => self.job.cancel(),
             "refresh" => {}
+            "scale:100" => self.scale = Some(100),
+            "scale:150" => self.scale = Some(150),
+            "scale:200" => self.scale = Some(200),
             _ if action.starts_with("select:") => {
                 if let Ok(id) = action[7..].parse::<usize>()
                     && self.page.order().position(id).is_some()
@@ -28,7 +40,7 @@ impl LabState {
                     self.selected = Some(id);
                 }
             }
-            _ => {
+            "first" | "previous" | "next" | "last" | "sort" | "filter" => {
                 self.page.action(action);
                 if matches!(action, "sort" | "filter") {
                     if self
@@ -45,7 +57,20 @@ impl LabState {
                     });
                 }
             }
+            _ => {}
         }
+    }
+    pub fn scale(&self) -> u32 {
+        self.scale.unwrap_or(100)
+    }
+    pub fn scale_label(&self) -> String {
+        format!("Text scale {}%", self.scale())
+    }
+    pub fn dialog_status(&self) -> &str {
+        self.dialog.as_deref().unwrap_or("No file dialog result")
+    }
+    pub fn set_dialog_status(&mut self, status: String) {
+        self.dialog = Some(status);
     }
     pub fn preview(&self) -> &crate::preview::Preview {
         &self.preview
@@ -87,6 +112,19 @@ impl LabState {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn settings_are_independent_of_selection() {
+        let mut lab = LabState::default();
+        lab.action("select:42");
+        assert_eq!(lab.scale(), 100);
+        lab.action("scale:200");
+        assert_eq!(lab.scale_label(), "Text scale 200%");
+        assert_eq!(lab.selected(), Some(42));
+        lab.action("unknown");
+        assert_eq!(lab.selected(), Some(42));
+        lab.action("scale:100");
+        assert_eq!(lab.scale(), 100);
+    }
     #[test]
     fn selection_identity() {
         let mut lab = LabState::default();

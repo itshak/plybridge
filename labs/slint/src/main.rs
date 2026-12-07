@@ -14,6 +14,10 @@ slint::slint! {
         in property <string> status;
         in property <string> selection;
         in property <string> view: "games";
+        in property <int> text-scale: 100;
+        in property <string> scale-label;
+        in property <string> dialog-status;
+        default-font-size: 16px * root.text-scale / 100;
         in property <string> board-description;
         in property <[[string]]> board-rows;
         in property <[string]> chart-labels;
@@ -22,13 +26,23 @@ slint::slint! {
         in property <[TableColumn]> headers;
         callback navigate(string);
         callback selected(int);
-        public function reveal(index: int) { table.set-current-row(index); }
+        public function reveal(index: int) { if index < 0 { table.current-row = -1; } else { table.set-current-row(index); } }
         VerticalBox {
             Text { text: "PlyBridge Slint lab"; }
             HorizontalBox {
                 Button { text: "Game table"; clicked => { root.navigate("games"); } }
                 Button { text: "Chart preview"; clicked => { root.navigate("chart"); } }
                 Button { text: "Board preview"; clicked => { root.navigate("board"); } }
+                Button { text: "Settings"; clicked => { root.navigate("settings"); } }
+            }
+            if root.view == "settings": VerticalBox {
+                Text { text: root.scale-label; }
+                Text { text: root.dialog-status; }
+                Button { text: "100% text"; clicked => { root.navigate("scale:100"); } }
+                Button { text: "150% text"; clicked => { root.navigate("scale:150"); } }
+                Button { text: "200% text"; clicked => { root.navigate("scale:200"); } }
+                Button { text: "Open source"; clicked => { root.navigate("open-source"); } }
+                Button { text: "Export report"; clicked => { root.navigate("export-report"); } }
             }
             if root.view == "chart": VerticalBox {
                 Text { text: "Synthetic chart — not measured"; }
@@ -109,6 +123,9 @@ impl slint::Model for Rows {
 }
 fn refresh(ui: &Probe, state: &LabState) {
     ui.set_view(state.preview().view().name().into());
+    ui.set_text_scale(state.scale() as i32);
+    ui.set_scale_label(state.scale_label().into());
+    ui.set_dialog_status(state.dialog_status().into());
     ui.set_board_description(state.preview().description().into());
     if state.preview().view().name() == "board" {
         let rows = (0..8)
@@ -178,6 +195,15 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     let weak = ui.as_weak();
     ui.on_navigate(move |action| {
+        if let Some(dialog) = plybridge_native_dialogs::Action::parse(action.as_str()) {
+            // No RefCell borrow while a native modal may pump the event loop.
+            let status = plybridge_native_dialogs::run(dialog);
+            page.borrow_mut().set_dialog_status(status);
+            if let Some(ui) = weak.upgrade() {
+                refresh(&ui, &page.borrow());
+            }
+            return;
+        }
         let (order, changed, position) = {
             let mut state = page.borrow_mut();
             let before = state.order();
@@ -188,7 +214,7 @@ fn main() -> Result<(), slint::PlatformError> {
             (
                 state.order(),
                 before != state.order(),
-                state.selection_position().unwrap_or(state.offset()),
+                state.selection_position(),
             )
         };
         if let Some(ui) = weak.upgrade() {
@@ -199,7 +225,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 action.as_str(),
                 "first" | "previous" | "next" | "last" | "sort" | "filter"
             ) {
-                ui.invoke_reveal(position as i32);
+                ui.invoke_reveal(position.map(|p| p as i32).unwrap_or(-1));
             }
         }
     });

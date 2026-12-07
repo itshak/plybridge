@@ -5,4 +5,4 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 publish = false
 [workspace]
-exclude = ["labs/gpui", "labs/slint", "labs/egui", "labs/tauri"]
+exclude = ["labs/gpui", "labs/slint", "labs/egui", "labs/tauri", "labs/native-dialogs"]

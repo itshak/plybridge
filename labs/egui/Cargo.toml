@@ -8,3 +8,4 @@ publish = false
 [dependencies]
 eframe = { version = "=0.38.0", features = ["accesskit"] }
 plybridge-lab = { path = "../.." }
+plybridge-native-dialogs = { path = "../native-dialogs" }

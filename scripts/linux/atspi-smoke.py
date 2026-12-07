@@ -105,6 +105,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--extended", action="store_true", help="Run settings and filter probes")
     parser.add_argument("--activate-private-bus", action="store_true",
                         help="Enable AT-SPI on a disposable CI session bus only")
     args = parser.parse_args()
@@ -129,7 +130,7 @@ def main():
                 result["result"] = "tested"
                 time.sleep(1)
                 result["tree"], _ = tree(app)
-                for button, expected in [
+                cases = [
                     ("Next", "Synthetic game 21"),
                     ("Last", "Synthetic game 1000000"),
                     ("First", "Synthetic game 1"),
@@ -137,7 +138,17 @@ def main():
                     ("Chart preview", "Import: 80 units"),
                     ("Board preview", "Starting position; White to move. White at bottom. No square selected."),
                     ("Flip board", "Starting position; White to move. Black at bottom. No square selected."),
-                ]:
+                ]
+                if args.extended:
+                    cases += [
+                    ("Game table", "1000000 logical rows"),
+                    ("Toggle even IDs", "500000 logical rows"),
+                    ("Toggle even IDs", "1000000 logical rows"),
+                    ("Settings", "Text scale 100%"),
+                    ("150% text", "Text scale 150%"),
+                    ("100% text", "Text scale 100%"),
+                    ]
+                for button, expected in cases:
                     result["steps"].append(perform(app, button, expected))
     except Exception as e:
         result["reason"] = str(e)

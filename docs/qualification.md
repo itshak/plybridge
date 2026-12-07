@@ -152,3 +152,29 @@ public sanitized summaries and bounded synthetic Linux trees are in
 docs/evidence/gui-lab/a9475db. No final framework acceptance: speech,
 table internals, magnification, dialogs, packaging and performance
 under matched interactive workloads still require qualification.
+
+## Post-release findings and settings/dialog work
+Debug run 47791001340: explicit Tauri accessible status and chart labels
+fixed all seven AT-SPI assertions. GPUI debug run exposed a real duplicate
+accessibility node ID in chart labels generated at the same call site.
+Release builds silently discard duplicate labels, so this is important
+despite the earlier 7/7 release result. Assign unique stable label IDs
+per chart series and retest in debug as well as release.
+
+A separate GPUI-only native Windows ARM64 run repeated 7/7 UIA actions.
+The already-running test-owned NVDA 2026.3.2 diagnostic speech log,
+filtered to the run interval and fixture text only, contained speaking
+records for Start work (11:34:13.359), Chart preview (11:34:15.642),
+Board preview (11:34:16.279), Flip board (11:34:16.961). These are
+speech-dispatch evidence, not proof of acoustic output or comprehensive
+reader navigation. No personal speech lines retained.
+
+The remaining lab UI now includes a settings view with explicit
+100/150/200% text-scale controls and native open/export dialogs using
+a pinned shared RFD helper. Native source selection validates extension
+and existence without reading contents; the export writes a synthetic
+report only with create_new, never overwriting an existing file.
+Linux uses the desktop portal and requires an actual portal session for
+dialog tests. The helper no-overwrite and cancellation unit test passed.
+Full native modal behavior, focus restoration, scaling layout and
+magnification are not marked qualified until measured.

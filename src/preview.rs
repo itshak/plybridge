@@ -1,9 +1,10 @@
 //! Fixed visual qualification fixtures, not a game or rules engine.
 //! Values are deliberately synthetic and must never be presented as benchmark results.
-pub const VIEW_ACTIONS: [(&str, &str); 3] = [
+pub const VIEW_ACTIONS: [(&str, &str); 4] = [
     ("games", "Game table"),
     ("chart", "Chart preview"),
     ("board", "Board preview"),
+    ("settings", "Settings"),
 ];
 pub const BOARD_ACTIONS: [(&str, &str); 3] = [
     ("flip", "Flip board"),
@@ -28,6 +29,7 @@ pub enum View {
     Games,
     Chart,
     Board,
+    Settings,
 }
 impl View {
     pub fn name(self) -> &'static str {
@@ -35,6 +37,7 @@ impl View {
             Self::Games => "games",
             Self::Chart => "chart",
             Self::Board => "board",
+            Self::Settings => "settings",
         }
     }
 }
@@ -71,6 +74,7 @@ impl Preview {
             "games" => self.view = View::Games,
             "chart" => self.view = View::Chart,
             "board" => self.view = View::Board,
+            "settings" => self.view = View::Settings,
             "flip" => self.flipped = !self.flipped,
             "position" => self.second = !self.second,
             "reset-board" => {
