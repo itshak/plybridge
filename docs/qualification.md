@@ -199,3 +199,12 @@ The batch is deliberately serial and refuses a new reader run if the
 previous reader remains active. Run using an authorized interactive
 test account and CI artifacts from one commit. It neither installs
 readers nor alters elevation or accessibility permissions.
+
+Extended debug run 47792063710 (e9a8f6b): egui 13/13 AT-SPI
+actions, Slint 12/13 (100% scale reset not found after enlargement),
+Tauri 12/13 (initial settings label not exposed). GPUI compilation
+failed because ElementId does not accept (&str,&str); corrected to
+a stable (&str,usize) chart series ID in 6af34ca. The follow-up
+Slint settings view uses a scroll container and Tauri initial
+settings text has an explicit accessible label. These fixes require
+their own qualification, not retroactive passes.

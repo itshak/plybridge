@@ -5,7 +5,7 @@ use plybridge_lab::{
 };
 use std::{cell::RefCell, rc::Rc};
 slint::slint! {
-    import { Button, VerticalBox, HorizontalBox, StandardTableView, ProgressIndicator } from "std-widgets.slint";
+    import { Button, VerticalBox, HorizontalBox, StandardTableView, ProgressIndicator, ScrollView } from "std-widgets.slint";
     export component Probe inherits Window {
         title: "PlyBridge Slint lab";
         preferred-width: 900px;
@@ -35,14 +35,17 @@ slint::slint! {
                 Button { text: "Board preview"; clicked => { root.navigate("board"); } }
                 Button { text: "Settings"; clicked => { root.navigate("settings"); } }
             }
-            if root.view == "settings": VerticalBox {
-                Text { text: root.scale-label; }
-                Text { text: root.dialog-status; }
-                Button { text: "100% text"; clicked => { root.navigate("scale:100"); } }
-                Button { text: "150% text"; clicked => { root.navigate("scale:150"); } }
-                Button { text: "200% text"; clicked => { root.navigate("scale:200"); } }
-                Button { text: "Open source"; clicked => { root.navigate("open-source"); } }
-                Button { text: "Export report"; clicked => { root.navigate("export-report"); } }
+            if root.view == "settings": ScrollView {
+                vertical-stretch: 1;
+                VerticalBox {
+                    Text { text: root.scale-label; }
+                    Button { text: "100% text"; clicked => { root.navigate("scale:100"); } }
+                    Button { text: "150% text"; clicked => { root.navigate("scale:150"); } }
+                    Button { text: "200% text"; clicked => { root.navigate("scale:200"); } }
+                    Text { text: root.dialog-status; }
+                    Button { text: "Open source"; clicked => { root.navigate("open-source"); } }
+                    Button { text: "Export report"; clicked => { root.navigate("export-report"); } }
+                }
             }
             if root.view == "chart": VerticalBox {
                 Text { text: "Synthetic chart — not measured"; }
