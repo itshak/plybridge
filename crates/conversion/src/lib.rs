@@ -335,7 +335,7 @@ fn visit_native<S: RecordStream>(
     session.stream_records(chessdb::query::Eligibility::GamesAndAnalysis, |r| {
         if r.state != chessdb::lifecycle::RecordState::Active {
             return Err(NativeError::Unsupported(
-                "nonactive record transfer requires explicit policy".into(),
+                "nonactive record transfer requires explicit policy",
             ));
         }
         f(r.record, r.coverage)
@@ -637,8 +637,7 @@ fn project(
         let a = &r.attributes;
         for (name, lost) in [
             ("record_kind", a.kind != authored.kind),
-            ("source_record", a.source_record.is_some()),
-            ("source_game_id", a.source_game_id.is_some()),
+            ("source_provenance", a.provenance.is_some()),
             ("white_last_name", a.names[0].last.is_some()),
             ("white_first_name", a.names[0].first.is_some()),
             ("black_last_name", a.names[1].last.is_some()),
@@ -646,14 +645,12 @@ fn project(
             ("author", a.author.is_some()),
             ("annotator", a.annotator.is_some()),
             ("source", a.source.is_some()),
-            ("native_score", a.score != authored.score),
-            ("native_result_code", a.native_result_code.is_some()),
-            ("structured_eco", a.eco.is_some()),
-            ("native_eco_code", a.native_eco_code.is_some()),
+            ("score", a.score != authored.score),
+            ("structured_eco", a.eco != authored.eco),
             ("reported_moves", a.moves.is_some()),
             ("round", a.round.is_some()),
             ("subround", a.subround.is_some()),
-            ("time_control_flags", a.time_control_flags.is_some()),
+            ("time_controls", a.time_controls != authored.time_controls),
         ] {
             if lost {
                 *losses.native_record_fields.entry(name.into()).or_default() += 1;
@@ -700,7 +697,7 @@ fn comparison(a: Logical, b: Logical, policy: Policy, permitted_losses: Losses) 
         destination_records,
         source_digest,
         destination_digest,
-        digest_schema: "plybridge-logical-v1-sha256".into(),
+        digest_schema: "plybridge-logical-v2-sha256".into(),
         policy,
         permitted_losses,
     }
