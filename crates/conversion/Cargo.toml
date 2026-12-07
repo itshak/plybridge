@@ -6,7 +6,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
-plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "e5188aabbff40aedabf433ac7ce674420f8540d3", features = ["cbvault"] }
+plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "35fbd692e46dd24f35375e9832210be459ef4ca2", features = ["cbvault"] }
 cbvault = "0.5.1"
 cbvault-format = "0.5.1"
 serde = { version = "1", features = ["derive"] }

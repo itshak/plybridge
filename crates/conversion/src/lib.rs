@@ -1,13 +1,12 @@
 #![forbid(unsafe_code)]
 //! Local conversion orchestration over native records. No chess model of our own.
+use cbvault::logical::{NativeCatalogue, NativeCoverage};
 pub use plybyte::Cancel;
 mod chessbase;
 pub use chessbase::Coverage as ChessBaseCoverage;
 use plybyte::{
     Error as NativeError, GameId, IndexOptions, NativeDatabase, NativeOptions,
-    Result as NativeResult,
-    cbvault_bridge::{NativeCatalogue, NativeCoverage},
-    pgn,
+    Result as NativeResult, pgn,
     records::{PlayableRecord, RecordAttributes},
 };
 use serde::{Deserialize, Serialize};
@@ -371,7 +370,7 @@ fn visit(
                 ));
             }
             let mut projection = NativeCoverage::default();
-            let catalogue = plybyte::cbvault_bridge::stream_playable_records(
+            let catalogue = cbvault::logical::stream_playable_records(
                 path,
                 plybyte::records::Eligibility::GamesAndAnalysis,
                 cancel,
