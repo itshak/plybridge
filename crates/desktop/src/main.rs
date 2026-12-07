@@ -12,7 +12,7 @@ use std::{
 };
 
 #[derive(Default)]
-struct Games(Vec<core::Preview>);
+struct Games(Vec<core::Preview>, u32);
 impl Games {
     fn cell(&self, row: usize, col: usize) -> String {
         let Some(r) = self.0.get(row) else {
@@ -44,7 +44,9 @@ impl TableDelegate for Games {
     }
     fn column(&self, column: usize, _: &App) -> Column {
         let name = ["Game", "White", "Black", "Event", "Result", "Plies"][column];
-        Column::new(name, name).width(px([64., 150., 150., 210., 105., 62.][column]))
+        Column::new(name, name).width(px([64., 150., 150., 210., 105., 62.][column]
+            * self.1.max(100) as f32
+            / 100.))
     }
     fn render_td(
         &mut self,
@@ -85,10 +87,14 @@ struct Workspace {
     source_focus: FocusHandle,
     destination_focus: FocusHandle,
     receipt_focus: FocusHandle,
+    restore_source_focus: bool,
+    dark: bool,
 }
 impl Workspace {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         window.set_window_title("PlyBridge — Convert");
+        let dark = ThemeMode::from(window.appearance()).is_dark();
+        Theme::change(ThemeMode::from(window.appearance()), Some(window), cx);
         let table = cx.new(|cx| TableState::new(Games::default(), window, cx).row_selectable(true));
         let mut this = Self {
             source: None,
@@ -103,19 +109,30 @@ impl Workspace {
             source_focus: cx.focus_handle(),
             destination_focus: cx.focus_handle(),
             receipt_focus: cx.focus_handle(),
+            restore_source_focus: false,
+            dark,
         };
         // Optional local source argument for opening files and reproducible runtime tests.
         let mut args = std::env::args_os().skip(1);
         if let Some(source) = args.next() {
-            this.select(PathBuf::from(source), cx);
+            this.select(PathBuf::from(source), window, cx);
             this.destination = args.next().map(PathBuf::from);
         }
         this
     }
+    fn set_scale(&mut self, scale: u32, window: &mut Window, cx: &mut Context<Self>) {
+        self.scale = scale.clamp(100, 200);
+        window.set_rem_size(px(16. * self.scale as f32 / 100.));
+        self.table.update(cx, |table, cx| {
+            table.delegate_mut().1 = self.scale;
+            table.refresh(cx);
+        });
+        cx.notify();
+    }
     fn busy(&self) -> bool {
         self.cancel.is_some()
     }
-    fn select(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+    fn select(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy() {
             return;
         }
@@ -147,7 +164,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        self.poll(mailbox, cx);
+        self.poll(mailbox, window, cx);
     }
     fn preflight(&self) -> core::Result<core::Plan> {
         let failure = || core::Failure {
@@ -159,7 +176,7 @@ impl Workspace {
         let format = self.inspection.as_ref().ok_or_else(failure)?.driver.format;
         core::plan(source, format, destination, format.other(), self.policy)
     }
-    fn start(&mut self, cx: &mut Context<Self>) {
+    fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.busy() {
             return;
         }
@@ -193,10 +210,10 @@ impl Workspace {
             cx.notify();
             return;
         }
-        self.poll(mailbox, cx);
+        self.poll(mailbox, window, cx);
     }
-    fn poll(&self, mailbox: Arc<Mutex<Mailbox>>, cx: &mut Context<Self>) {
-        cx.spawn(async move |this, cx| {
+    fn poll(&self, mailbox: Arc<Mutex<Mailbox>>, window: &mut Window, cx: &mut Context<Self>) {
+        cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor()
                     .timer(Duration::from_millis(100))
@@ -206,12 +223,16 @@ impl Workspace {
                     (m.progress.take(), m.finished.take())
                 };
                 let done = finished.is_some();
-                let result = this.update(cx, |this, cx| {
+                let result = this.update_in(cx, |this, window, cx| {
                     if let Some(p) = progress {
                         this.status = format!("{:?}: {} records", p.phase, p.records);
                     }
                     if let Some(done) = finished {
                         this.cancel = None;
+                        if this.restore_source_focus {
+                            this.restore_source_focus = false;
+                            this.source_focus.focus(window, cx);
+                        }
                         match done {
                             Finished::Inspection(Ok(info)) => {
                                 this.status = if this.destination.is_some() {
@@ -349,7 +370,7 @@ impl Render for Workspace {
                     .label("Start conversion")
                     .primary()
                     .disabled(self.inspection.is_none() || self.destination.is_none())
-                    .on_click(cx.listener(|this, _, _, cx| this.start(cx))),
+                    .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
             );
         }
         if self.receipt.is_some() && !busy {
@@ -359,6 +380,8 @@ impl Render for Workspace {
                     .track_focus(&self.receipt_focus)
                     .on_click(cx.listener(|this, _, window, cx| {
                         let path = rfd::FileDialog::new()
+                            .set_title("PlyBridge — Export receipt")
+                            .set_parent(window)
                             .set_file_name("conversion-receipt.json")
                             .save_file();
                         this.receipt_focus.focus(window, cx);
@@ -375,25 +398,32 @@ impl Render for Workspace {
             );
         }
         div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
-            .child(div().h_flex().justify_between().items_center()
+            .child(div().h_flex().flex_wrap().justify_between().items_center()
                 .child(div().text_2xl().font_semibold().child("PlyBridge"))
-                .child(div().h_flex().gap_2()
-                    .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.scale = this.scale.saturating_sub(25).max(100); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))
-                    .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.scale = (this.scale + 25).min(200); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))))
+                .child(div().h_flex().flex_wrap().gap_2().items_center()
+                    .child(Label::new(format!("Text size {}%", self.scale)))
+                    .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale.saturating_sub(25), w, cx); })))
+                    .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale + 25, w, cx); })))
+                    .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).on_click(cx.listener(|this, _, w, cx| {
+                        this.dark = !this.dark;
+                        Theme::change(if this.dark { ThemeMode::Dark } else { ThemeMode::Light }, Some(w), cx);
+                        cx.notify();
+                    })))))
+
             .child(Label::new("Convert chess databases locally • Verify before publishing"))
             .child(div().v_flex().gap_1()
                 .child(div().h_flex().gap_3().items_center().child(Label::new("1. Source").font_semibold()).child(Button::new("source").label("Open source…").track_focus(&self.source_focus).disabled(busy).on_click(cx.listener(|this, _, window, cx| {
-                    let path = rfd::FileDialog::new().add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file();
+                    let path = rfd::FileDialog::new().set_title("PlyBridge — Open source").set_parent(window).add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file();
                     this.source_focus.focus(window, cx);
-                    if let Some(path) = path { this.select(path, cx); }
+                    if let Some(path) = path { this.restore_source_focus = true; this.select(path, window, cx); }
                 }))))
                 .child(Label::new(source_label)).child(Label::new(source_info)))
-            .child(div().flex_1().min_h(px(180.)).child(DataTable::new(&self.table).accessibility_label("Source game preview").stripe(true)))
+            .child(div().flex_1().min_h(px(180. * self.scale as f32 / 100.)).child(DataTable::new(&self.table).with_size(Size::Size(px(32. * self.scale as f32 / 100.))).accessibility_label("Source game preview").stripe(true)))
             .child(div().v_flex().gap_1()
                 .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, window, cx| {
                     if let Some(i) = &this.inspection {
                         let ext = i.driver.format.other().extension();
-                        let path = rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file();
+                        let path = rfd::FileDialog::new().set_title("PlyBridge — Choose destination").set_parent(window).add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file();
                         this.destination_focus.focus(window, cx);
                         if let Some(path) = path {
                             this.destination = Some(path);

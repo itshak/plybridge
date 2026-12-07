@@ -6,7 +6,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
-plybyte = { git = "https://github.com/itshak/plybyte.git", rev = "0a5f59470ce36e03c2175c494aca1dc396597a69" }
+plybyte = { git = "https://github.com/itshak/plybyte.git", rev = "d97f75439210acf559b42ebeb89dd338becc4afd" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "=0.10.9"

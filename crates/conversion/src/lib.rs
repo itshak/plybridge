@@ -88,7 +88,7 @@ impl Format {
         ];
         let limitations = match self {
             Self::Pgn => vec![
-                "UTF-8 PGN; explicit result required; unknown variants rejected".into(),
+                "UTF-8 PGN; explicit result and consistent supplied move indicators required; unknown variants rejected".into(),
                 "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling".into(),
                 "Native-only facts and entity IDs are not representable".into(),
             ],
@@ -107,7 +107,7 @@ impl Format {
                 Self::PlyByte => "plybyte-native",
             }
             .into(),
-            version: "0.3.0+git.0a5f594".into(),
+            version: "0.3.0+git.d97f754".into(),
             read: true,
             write: true,
             capabilities,

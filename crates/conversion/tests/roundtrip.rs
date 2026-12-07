@@ -88,7 +88,13 @@ fn malformed_unsupported_cancellation_and_conflict() {
     let source = dir.path().join("bad.pgn");
     let dest = dir.path().join("out.plybyte");
     let c = Cancel::default();
-    for bad in ["1. e4", "[Variant \"Atomic\"]\n\n*", "1. e4 (1. d4 *"] {
+    for bad in [
+        "99... e4 *",
+        "1. e4 (2. d4) e5 *",
+        "1. e4",
+        "[Variant \"Atomic\"]\n\n*",
+        "1. e4 (1. d4 *",
+    ] {
         fs::write(&source, bad).unwrap();
         assert_eq!(convert(&source, &dest, &c).outcome, Outcome::Failed);
         assert!(!dest.exists());
@@ -408,4 +414,22 @@ fn receipt_export_is_non_replacing() {
     assert_eq!(parsed.outcome, Outcome::Completed);
     assert!(export_receipt(&receipt, &r).is_err());
     assert_eq!(fs::read(&receipt).unwrap(), bytes);
+}
+
+#[test]
+fn incorrect_explicit_move_indicators_never_publish() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("bad.pgn");
+    let b = dir.path().join("output.plybyte");
+    let c = Cancel::default();
+    for bad in ["99... e4 *", "1. e4 (2. d4) e5 *", "1. e4 -- 3. Nf3 *"] {
+        fs::write(&a, bad).unwrap();
+        let r = convert(&a, &b, &c);
+        assert_eq!(r.outcome, Outcome::Failed);
+        assert!(
+            r.errors.iter().any(|e| e.contains("move indicator")),
+            "{r:?}"
+        );
+        assert!(!b.exists());
+    }
 }

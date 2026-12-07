@@ -1,0 +1,211 @@
+"""Real X11 keyboard/dialog and native conversion tests; disposable fixture data only."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+spec = importlib.util.spec_from_file_location("lab_atspi", "scripts/linux/atspi-smoke.py")
+at = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(at)
+desktop, cli, out = (Path(p).resolve() for p in sys.argv[1:])
+fixture = Path("crates/conversion/tests/fixtures/annotated.pgn").resolve()
+out.mkdir(parents=True, exist_ok=True)
+report = {"status": "failed", "checks": {}, "environment": "Disposable X11 / AT-SPI / OS file chooser; no simulated dialog"}
+checks = report["checks"]
+proc = None
+
+
+def wait(fn, description, seconds=20):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        value = fn()
+        if value:
+            return value
+        time.sleep(.15)
+    raise AssertionError(description)
+
+
+def xdo(*args):
+    return subprocess.check_output(["xdotool", *map(str, args)], text=True).strip()
+
+
+def windows(title):
+    p = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", title], capture_output=True, text=True)
+    return p.stdout.split()
+
+
+def nodes():
+    return at.tree(app)[0]
+
+
+def has(text):
+    return any(text in (n["name"] or "") or text in (n["text"] or "") for n in nodes())
+
+
+def focused():
+    return [n["name"] for n in nodes() if n["focused"]]
+
+
+def key(*keys):
+    xdo("key", "--clearmodifiers", *keys)
+
+
+def navigate(name):
+    for _ in range(30):
+        if name in focused():
+            return
+        key("Tab")
+        time.sleep(.15)
+    raise AssertionError(f"Tab did not reach {name}; focused={focused()}")
+
+
+def press(name):
+    navigate(name)
+    key("Return")
+
+
+def dialog(title, path=None):
+    win = wait(lambda: windows("^PlyBridge.*" + title + "$"), f"No real {title} dialog")
+    win = win[-1]
+    xdo("windowfocus", "--sync", win)
+    time.sleep(.3)
+    if path is None:
+        key("Escape")
+    else:
+        key("ctrl+l")
+        time.sleep(.3)
+        xdo("type", "--clearmodifiers", "--", str(path))
+        key("Return")
+    wait(lambda: not windows("^PlyBridge.*" + title + "$"), f"{title} dialog did not close")
+    xdo("windowfocus", "--sync", main_window)
+    time.sleep(.3)
+
+
+def screenshot(name):
+    subprocess.run(["import", "-window", main_window, str(out / name)], check=True)
+
+
+def verify(a, b):
+    result = json.loads(subprocess.check_output([str(cli), "--json", "verify", str(a), str(b)], text=True))
+    assert result["equal"], result
+    return result
+
+
+try:
+    at.activate_test_bus()
+    at.Atspi.init()
+    with tempfile.TemporaryDirectory(prefix="plybridge-desktop-m1-") as tmp, (out / "desktop-extended.log").open("w") as log:
+        directory = Path(tmp)
+        source = directory / "source.pgn"
+        native = directory / "converted.plybyte"
+        exported = directory / "exported.pgn"
+        receipt = directory / "receipt.json"
+        shutil.copyfile(fixture, source)
+        before = hashlib.sha256(source.read_bytes()).hexdigest()
+        proc = subprocess.Popen([str(desktop)], cwd=directory, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        app = wait(lambda: at.app_for_pid(proc.pid), "No accessible GPUI application", 35)
+        main_window = wait(lambda: windows("^PlyBridge.*Convert$"), "No GPUI window")[0]
+        xdo("windowsize", main_window, 1160, 820)
+        xdo("windowfocus", "--sync", main_window)
+        wait(lambda: has("Select a local PGN"), "No initial workspace")
+        # A real open dialog is cancelled, then reopened using keyboard traversal.
+        press("Open source…")
+        dialog("Open source")
+        wait(lambda: "Open source…" in focused(), "Focus not restored after cancelling source dialog")
+        checks["cancel_open_focus"] = True
+        press("Open source…")
+        dialog("Open source", source)
+        wait(lambda: has("Alice Example"), "Real source preview missing")
+        wait(lambda: "Open source…" in focused(), "Focus not restored after inspection")
+        checks["source_dialog_focus"] = True
+        press("Choose destination…")
+        dialog("Choose destination", native)
+        wait(lambda: has("Path preflight passed"), "Destination preflight missing")
+        wait(lambda: "Choose destination…" in focused(), "Destination focus not restored")
+        checks["destination_dialog_focus"] = True
+        press("Start conversion")
+        wait(lambda: has("Completed: 3 records; verification passed; 0 lost fields."), "Keyboard conversion did not complete")
+        checks["keyboard_import"] = verify(source, native)
+        press("Export receipt")
+        dialog("Export receipt", receipt)
+        wait(lambda: has("Receipt exported."), "Receipt export did not finish")
+        wait(lambda: "Export receipt" in focused(), "Receipt focus not restored")
+        saved = json.loads(receipt.read_text())
+        assert saved["outcome"] == "completed" and saved["verification"]["equal"]
+        checks["receipt_dialog_focus"] = True
+        screenshot("desktop-receipt.png")
+        # Reopen the real native output and export from the very same desktop session.
+        press("Open source…")
+        dialog("Open source", native)
+        wait(lambda: has("plybyte-native") and has("Alice Example"), "Native preview missing")
+        press("Choose destination…")
+        dialog("Choose destination", exported)
+        wait(lambda: has("Path preflight passed"), "Export preflight missing")
+        press("Start conversion")
+        wait(lambda: has("Completed: 3 records; verification passed; 0 lost fields."), "Reverse GUI conversion failed")
+        checks["keyboard_export"] = verify(source, exported)
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == before
+        checks["source_unchanged"] = True
+        screenshot("desktop-reverse.png")
+        # Application theme only, no system preference changes.
+        if has("Dark appearance"):
+            press("Dark appearance")
+        wait(lambda: has("Light appearance"), "Dark appearance state missing")
+        screenshot("desktop-dark.png")
+        checks["dark_appearance"] = True
+        for percent in (125, 150, 175, 200):
+            press("Larger text")
+            wait(lambda: has(f"Text size {percent}%"), f"No {percent}% text state")
+        screenshot("desktop-dark-200.png")
+        checks["text_200"] = True
+        for percent in (175, 150, 125, 100):
+            press("Smaller text")
+            wait(lambda: has(f"Text size {percent}%"), f"No {percent}% text state")
+        press("Light appearance")
+        wait(lambda: has("Dark appearance"), "Light appearance state missing")
+        # Cancellation of actual native conversion; fixture is intentionally large enough to observe progress.
+        long_source = directory / "cancel-source.pgn"
+        cancelled = directory / "cancelled.plybyte"
+        long_source.write_text('[Event "Cancellation fixture"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 *\n\n' * 40000)
+        long_hash = hashlib.sha256(long_source.read_bytes()).hexdigest()
+        press("Open source…")
+        dialog("Open source", long_source)
+        wait(lambda: has("Cancellation fixture"), "Long source preview missing")
+        press("Choose destination…")
+        dialog("Choose destination", cancelled)
+        wait(lambda: has("Path preflight passed"), "Cancellation destination preflight missing")
+        press("Start conversion")
+        wait(lambda: has("Cancel operation"), "No Cancel button during conversion")
+        press("Cancel operation")
+        wait(lambda: has("Cancelled:"), "No cancelled terminal outcome", 30)
+        assert not cancelled.exists()
+        assert not list(directory.glob(".plybridge-stage-*"))
+        assert hashlib.sha256(long_source.read_bytes()).hexdigest() == long_hash
+        checks["gui_cancel"] = True
+        screenshot("desktop-cancelled.png")
+        report["status"] = "passed"
+except Exception as exc:
+    report["error"] = str(exc)
+    if proc and proc.poll() is None:
+        try:
+            screenshot("desktop-extended-failure.png")
+        except Exception:
+            pass
+finally:
+    if proc and proc.poll() is None:
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+    (out / "desktop-extended.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report, indent=2))
+sys.exit(0 if report["status"] == "passed" else 1)

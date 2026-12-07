@@ -5359,7 +5359,7 @@ version = "0.0.1"
 [[package]]
 name = "plybyte"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "chessdb",
  "plybyte-core",
@@ -5369,7 +5369,7 @@ dependencies = [
 [[package]]
 name = "plybyte-core"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5379,7 +5379,7 @@ dependencies = [
 [[package]]
 name = "plybyte-heed3"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "aead",
  "bitflags 2.13.2",
@@ -5398,7 +5398,7 @@ dependencies = [
 [[package]]
 name = "plybyte-index"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5414,7 +5414,7 @@ dependencies = [
 [[package]]
 name = "plybyte-lmdb-sys"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "cc",
  "libc",
@@ -5423,7 +5423,7 @@ dependencies = [
 [[package]]
 name = "plybyte-native"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
+source = "git+https://github.com/itshak/plybyte.git?rev=d97f75439210acf559b42ebeb89dd338becc4afd#d97f75439210acf559b42ebeb89dd338becc4afd"
 dependencies = [
  "bincode",
  "chessdb",
