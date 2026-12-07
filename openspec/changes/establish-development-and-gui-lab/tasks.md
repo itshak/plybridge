@@ -8,6 +8,8 @@
 
 ## 2. Qualification
 - [ ] Run actual windows.
+- [x] Implement shared bounded navigation baseline (20 rows, sort and filter) in four probes.
+- [ ] Verify expanded probes compile and run.
 - [ ] Implement equivalent virtual table, async workload, chart and board.
 - [ ] Measure matched hardware.
 - [ ] Test real screen readers and magnification.

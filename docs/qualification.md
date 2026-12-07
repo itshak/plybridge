@@ -21,3 +21,18 @@ Commit [f5628dd](https://github.com/itshak/plybridge/commit/f5628dd440a15812b01d
 - [GUI builds](https://github.com/itshak/plybridge/actions/runs/47779344000): launched for all four candidates; pending at this checkpoint. Earlier run was superseded by updated commit. No runtime/accessibility pass asserted.
 
 All 4 direct framework dependency pins and lockfiles have resolved. Full dependency license audit and cross-platform build/runtime/packaging are still outstanding.
+
+## First GUI build results
+[Linux build run 47779344000](https://github.com/itshak/plybridge/actions/runs/47779344000):
+GPUI Kit, Slint and egui passed locked compilation. Tauri failed at its
+context-generation macro because icons/icon.png did not exist. The
+second-stage probe supplies generated placeholder PNG and ICO assets;
+this is a build fix, not a renderer finding.
+
+## Bounded navigation baseline
+All four probes now use the same Rust PageState: 20 rows per page,
+one million logical IDs, first/previous/next/last, reverse order and
+even-ID filtering. No all-row allocation or framework-specific sorting.
+This is a paginated list baseline, not the required multi-column virtual
+table or accessible row-selection implementation. Local core test and
+clippy passed. Candidate build and actual runtime results remain pending.
