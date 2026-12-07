@@ -36,3 +36,27 @@ even-ID filtering. No all-row allocation or framework-specific sorting.
 This is a paginated list baseline, not the required multi-column virtual
 table or accessible row-selection implementation. Local core test and
 clippy passed. Candidate build and actual runtime results remain pending.
+
+The bounded navigation baseline passed all four Linux build jobs on
+[run 47781135845](https://github.com/itshak/plybridge/actions/runs/47781135845);
+[correctness run 47781135808](https://github.com/itshak/plybridge/actions/runs/47781135808)
+also passed. Candidate lockfiles and Linux compilation are qualified for that revision.
+
+## Background work and executable evidence
+The next revision adds a common single-worker state machine, cancellation,
+restart, throttled progress snapshots, and start/cancel/refresh controls
+to all four labs. Deliberate pacing (~1.2 s per completed synthetic job)
+is for interaction testing; do not use it as throughput evidence.
+The job checksum is 500000500000 when completed. Root tests exercise
+completion, cancellation, restart and duplicate start. GUI runtime
+behavior and accessible announcements remain unverified.
+
+GUI lab push builds Linux. Manual dispatch builds all four candidates
+on Linux, macOS and Windows. Artifacts contain a debug executable
+archive, compiler/commit/lock/host identity and Linux launch evidence.
+Debug binaries are for functional/accessibility trials, not matched
+release performance; they are unsigned and not packaged installers.
+Xvfb uses software graphics and checks window discovery and process
+survival only; diagnostic RSS and discovery latency are not comparative
+desktop performance evidence. Missing window discovery may be a
+platform/virtual-display limitation and requires triage.

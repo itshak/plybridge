@@ -2,10 +2,14 @@ use gpui_kit::component::button::*;
 use gpui_kit::component::label::Label;
 use gpui_kit::component::*;
 use gpui_kit::*;
-use plybridge_lab::paging::{ACTIONS, PageState};
+use plybridge_lab::{
+    lab::{JOB_ACTIONS, LabState},
+    paging::ACTIONS,
+};
 #[derive(Default)]
 struct Probe {
-    page: PageState,
+    page: LabState,
+    polling: bool,
 }
 impl Render for Probe {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -18,6 +22,35 @@ impl Render for Probe {
                 },
             )));
         }
+        let mut jobs = div().h_flex().gap_2();
+        for (action, label) in JOB_ACTIONS {
+            jobs = jobs.child(Button::new(action).label(label).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.page.action(action);
+                    cx.notify();
+                    if this.page.running() && !this.polling {
+                        this.polling = true;
+                        cx.spawn(async move |this, cx| {
+                            loop {
+                                cx.background_executor()
+                                    .timer(std::time::Duration::from_millis(100))
+                                    .await;
+                                let active = this.update(cx, |this, cx| {
+                                    let active = this.page.running();
+                                    this.polling = active;
+                                    cx.notify();
+                                    active
+                                });
+                                if !matches!(active, Ok(true)) {
+                                    break;
+                                }
+                            }
+                        })
+                        .detach();
+                    }
+                },
+            )));
+        }
         div()
             .v_flex()
             .gap_2()
@@ -25,6 +58,8 @@ impl Render for Probe {
             .p_4()
             .child(Label::new("PlyBridge GPUI lab"))
             .child(controls)
+            .child(jobs)
+            .child(Label::new(self.page.status()))
             .child(Label::new(self.page.heading()))
             .child(
                 div()

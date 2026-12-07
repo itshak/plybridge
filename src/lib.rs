@@ -1,4 +1,6 @@
 //! Synthetic GUI fixture, not a production chess record model.
+pub mod job;
+pub mod lab;
 pub mod paging;
 use std::sync::atomic::{AtomicBool, Ordering};
 pub const ROWS: usize = 1_000_000;
