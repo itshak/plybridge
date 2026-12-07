@@ -15,6 +15,11 @@ use std::{
     time::Instant,
 };
 
+/// Explicit native worker stack for GUI and CLI. Windows executable main stacks
+/// can be smaller than Rust test-thread stacks; native decoding and verification
+/// must run on a consistently sized worker, not the UI or process main thread.
+pub const WORKER_STACK_BYTES: usize = 8 * 1024 * 1024;
+
 pub type Result<T> = std::result::Result<T, Failure>;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Failure {

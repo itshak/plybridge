@@ -212,7 +212,22 @@ fn main() {
         eprintln!("Cannot install cancellation handler: {e}");
         std::process::exit(1);
     }
-    let code = match run(args, &cancel) {
+    let result = std::thread::Builder::new()
+        .name("plybridge-native".into())
+        .stack_size(core::WORKER_STACK_BYTES)
+        .spawn(move || run(args, &cancel))
+        .map_err(|e| core::Failure {
+            message: format!("Cannot start native worker: {e}"),
+            cancelled: false,
+        })
+        .and_then(|worker| {
+            worker.join().map_err(|_| core::Failure {
+                message: "Native worker panicked".into(),
+                cancelled: false,
+            })
+        })
+        .and_then(|result| result);
+    let code = match result {
         Ok(code) => code,
         Err(e) => {
             if machine {

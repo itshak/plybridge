@@ -10,7 +10,9 @@ binary = binary.resolve()
 out.mkdir(parents=True, exist_ok=True)
 fixture = Path("crates/conversion/tests/fixtures/annotated.pgn").resolve()
 def run(*args):
-    p = subprocess.run([str(binary), "--json", *map(str, args)], capture_output=True, text=True, check=True)
+    p = subprocess.run([str(binary), "--json", *map(str, args)], capture_output=True, text=True)
+    if p.returncode:
+        raise RuntimeError(f"{args[0]} failed ({p.returncode}): {p.stdout}\n{p.stderr}")
     return json.loads(p.stdout)
 with tempfile.TemporaryDirectory() as temp:
     directory = Path(temp)

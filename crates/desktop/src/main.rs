@@ -127,10 +127,19 @@ impl Workspace {
         self.cancel = Some(cancel.clone());
         let mailbox = Arc::new(Mutex::new(Mailbox::default()));
         let worker = mailbox.clone();
-        std::thread::spawn(move || {
-            let result = core::detect(&path).and_then(|f| core::inspect(&path, f, 40, &cancel));
-            worker.lock().expect("mailbox").finished = Some(Finished::Inspection(result));
-        });
+        let spawned = std::thread::Builder::new()
+            .name("plybridge-native".into())
+            .stack_size(core::WORKER_STACK_BYTES)
+            .spawn(move || {
+                let result = core::detect(&path).and_then(|f| core::inspect(&path, f, 40, &cancel));
+                worker.lock().expect("mailbox").finished = Some(Finished::Inspection(result));
+            });
+        if let Err(e) = spawned {
+            self.cancel = None;
+            self.status = format!("Cannot start native worker: {e}");
+            cx.notify();
+            return;
+        }
         self.poll(mailbox, cx);
     }
     fn preflight(&self) -> core::Result<core::Plan> {
@@ -161,13 +170,22 @@ impl Workspace {
         self.cancel = Some(cancel.clone());
         let mailbox = Arc::new(Mutex::new(Mailbox::default()));
         let worker = mailbox.clone();
-        std::thread::spawn(move || {
-            let receipt = core::execute(plan, &cancel, |p| {
-                worker.lock().expect("mailbox").progress = Some(p)
+        let spawned = std::thread::Builder::new()
+            .name("plybridge-native".into())
+            .stack_size(core::WORKER_STACK_BYTES)
+            .spawn(move || {
+                let receipt = core::execute(plan, &cancel, |p| {
+                    worker.lock().expect("mailbox").progress = Some(p)
+                });
+                worker.lock().expect("mailbox").finished =
+                    Some(Finished::Conversion(Box::new(receipt)));
             });
-            worker.lock().expect("mailbox").finished =
-                Some(Finished::Conversion(Box::new(receipt)));
-        });
+        if let Err(e) = spawned {
+            self.cancel = None;
+            self.status = format!("Cannot start native worker: {e}");
+            cx.notify();
+            return;
+        }
         self.poll(mailbox, cx);
     }
     fn poll(&self, mailbox: Arc<Mutex<Mailbox>>, cx: &mut Context<Self>) {
