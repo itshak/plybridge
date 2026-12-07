@@ -66,7 +66,7 @@ impl TableDelegate for Games {
 }
 
 enum Finished {
-    Inspection(core::Result<core::Inspection>),
+    Inspection(Box<core::Result<core::Inspection>>),
     Conversion(Box<core::Receipt>),
 }
 #[derive(Default)]
@@ -200,7 +200,8 @@ impl Workspace {
             .stack_size(core::WORKER_STACK_BYTES)
             .spawn(move || {
                 let result = core::detect(&path).and_then(|f| core::inspect(&path, f, 40, &cancel));
-                worker.lock().expect("mailbox").finished = Some(Finished::Inspection(result));
+                worker.lock().expect("mailbox").finished =
+                    Some(Finished::Inspection(Box::new(result)));
             });
         if let Err(e) = spawned {
             self.cancel = None;
@@ -291,8 +292,9 @@ impl Workspace {
                             this.source_focus.focus(window, cx);
                         }
                         match done {
-                            Finished::Inspection(Ok(info)) => {
-                                this.status = if !info.driver.format.conversion_available() {
+                            Finished::Inspection(result) => match *result {
+                                Ok(info) => {
+                                    this.status = if !info.driver.format.conversion_available() {
                                     "Source inspected. No qualified conversion route."
                                 } else if this.destination.is_some() {
                                     "Source inspected. Review the destination and start conversion."
@@ -300,15 +302,14 @@ impl Workspace {
                                     "Source inspected. Choose a new destination."
                                 }
                                 .into();
-                                this.table.update(cx, |t, cx| {
-                                    t.delegate_mut().0 = info.preview.clone();
-                                    t.refresh(cx);
-                                });
-                                this.inspection = Some(info);
-                            }
-                            Finished::Inspection(Err(e)) => {
-                                this.status = format!("Inspection failed: {e}")
-                            }
+                                    this.table.update(cx, |t, cx| {
+                                        t.delegate_mut().0 = info.preview.clone();
+                                        t.refresh(cx);
+                                    });
+                                    this.inspection = Some(info);
+                                }
+                                Err(e) => this.status = format!("Inspection failed: {e}"),
+                            },
                             Finished::Conversion(receipt) => {
                                 this.status = format!(
                                     "{:?}: {} records; verification {}; {} lost fields.",
