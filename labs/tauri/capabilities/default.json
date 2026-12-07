@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "description": "Local probe",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

@@ -1,0 +1,10 @@
+[package]
+name = "plybridge-egui-probe"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+[workspace]
+[dependencies]
+eframe = { version = "=0.38.0", features = ["accesskit"] }
+plybridge-lab = { path = "../.." }

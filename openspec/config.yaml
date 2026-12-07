@@ -1,0 +1,13 @@
+schema: spec-driven
+context: |
+  English. GPLv3 application, ChessDB/GigaChess contracts, separate permissive drivers.
+  Evidence-gated GUI selection and accessibility; transparent benchmarks.
+rules:
+  proposal:
+    - Identify scope and non-goals.
+  design:
+    - Preserve licensing boundaries and verification.
+  specs:
+    - Use SHALL requirements and WHEN/THEN scenarios.
+  tasks:
+    - Include validation, tests and CI evidence.

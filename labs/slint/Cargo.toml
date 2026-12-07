@@ -1,0 +1,10 @@
+[package]
+name = "plybridge-slint-probe"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+[workspace]
+[dependencies]
+slint = "=1.19.1"
+plybridge-lab = { path = "../.." }

@@ -1,0 +1,7 @@
+# Benchmark integrity and protocol
+
+PlyBridge is developed by ForcePly, the creators of PlyByte and CBVault. This is a potential conflict of interest. We publish methodology, implementations and results openly, welcome corrections and report wins and losses. **Your data. Your hardware. Your choice.**
+
+Fix workload matrix before measuring; version changes and rerun affected backends. Verify equal record/annotation coverage, query semantics and independent expected results before speed ratios. Pin implementation, configuration, corpus identity, OS/hardware, thread count, cache state, indexing, durability, result materialization and fidelity. Distinguish actual upstream implementation from adapters and generic baselines. Report import/export, cold open, index build, ready-to-use search, memory, disk including sidecars/temp, concurrency and durable edits. Include all losses, errors, timeouts, N/A and limitations; no hidden aggregate score or cherry-picking. Distinguish default vs tuned and local vs published results. Publish raw reports, lawful fixtures, reproducible commands and correction history. Welcome upstream review without claiming independent endorsement. No forced benchmarking, account or private data uploads.
+
+Reuse existing qualified ChessDB/PlyByte harness when available. ChessDB Bench is a provisional headless identity, not a competing production framework. Initial CI synthetic fixture timing is diagnostic only, not a database or GUI performance comparison. Actual measurements on comparable hardware.

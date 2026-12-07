@@ -1,0 +1,2 @@
+# Contributing
+Use OpenSpec proposal/design/spec/tasks for nontrivial changes. Run openspec validate --all --strict; cargo fmt --all --check; cargo clippy --all-targets --locked -- -D warnings; cargo test --locked. Each GUI candidate is an isolated workspace. Use synthetic or lawfully redistributable fixtures. Record provenance and dependency license; keep GPL reference drivers separate from permissive native drivers. No automatic publication. Heavy builds use hosted CI. Compile checks do not qualify GUI or accessibility.

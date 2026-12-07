@@ -1,0 +1,2 @@
+# Project instructions
+Read README, CONTRIBUTING, active OpenSpec change and docs. English. Preserve source files, native ChessDB/GigaChess contracts, licensing separation, explicit fidelity reporting and fair benchmarks. No duplicate production game model. Do not mark gates passed without evidence. No private datasets or commercial strategy. Heavy builds on public CI; no automatic release. Validate OpenSpec, fmt, clippy, tests and CI before archiving.

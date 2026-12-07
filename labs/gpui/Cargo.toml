@@ -1,0 +1,10 @@
+[package]
+name = "plybridge-gpui-probe"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+[workspace]
+[dependencies]
+gpui-kit = "=0.12.0"
+plybridge-lab = { path = "../.." }

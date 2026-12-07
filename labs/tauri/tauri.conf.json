@@ -1,0 +1,23 @@
+{
+  "productName": "PlyBridge Tauri lab",
+  "version": "0.0.1",
+  "identifier": "org.plybridge.lab",
+  "build": {
+    "frontendDist": "frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "PlyBridge Tauri lab"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
