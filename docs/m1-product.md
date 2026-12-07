@@ -1,0 +1,83 @@
+# First conversion workflow (M1 developer preview)
+
+Status: native core and CLI locally exercised; desktop and four-platform acceptance require the hosted qualification evidence. This is not a stable release. Use disposable copies of your data until acceptance.
+
+## Architecture
+
+The root workspace contains three production crates: `plybridge-conversion` (no GUI or CLI dependencies), `plybridge-cli` (binary `plybridge`), and `plybridge-desktop` (binary `plybridge-desktop`). The previous laboratory remains independent of production. The default workspace members exclude the desktop so headless development does not require graphics libraries. Both interfaces invoke the same core operations for detection, inspection, planning, execution, verification and receipt export. The conversion core uses PlyByte's native PGN reader/writer, playable records, record attributes, cancellation and native database; it does not contain a second chess model.
+
+## Build and use
+
+Install Rust 1.100.1 with rustfmt and Clippy, plus a native C toolchain. Linux desktop prerequisites are enumerated in [the product CI workflow](../.github/workflows/m1-product.yml); Windows requires MSVC and macOS requires Xcode command-line tools. For Windows source builds, enable Git long paths and use a short Cargo home if needed for the temporary Git dependency. This is a build-time dependency only: conversion itself is offline.
+
+```sh
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+cargo +1.100.1 build --locked -p plybridge-cli
+cargo +1.100.1 build --locked -p plybridge-desktop
+cargo +1.100.1 run --locked -p plybridge-cli -- --help
+cargo +1.100.1 run --locked -p plybridge-cli -- inspect games.pgn --limit 20
+cargo +1.100.1 run --locked -p plybridge-cli -- --json convert games.pgn games.plybyte --receipt import.json
+cargo +1.100.1 run --locked -p plybridge-cli -- convert games.plybyte restored.pgn
+cargo +1.100.1 run --locked -p plybridge-cli -- verify games.pgn restored.pgn
+cargo +1.100.1 run --locked -p plybridge-desktop
+```
+
+All output paths must be new. CLI options include explicit source/destination formats (`pgn`, `plybyte`), `--json` for structured stdout, `--receipt` for a new receipt file and `--allow-entity-id-loss` for PGN output only. Progress goes to stderr; Ctrl+C requests cooperative cancellation. Exit statuses: 0 success/equality, 1 failure, 2 logical inequality for standalone verification, 130 cancellation (argument errors use Clap's exit status). A preflight failure is an error rather than a completed conversion receipt.
+
+Desktop: open a source, inspect its real preview and driver, choose a new destination of the opposite format, review fidelity limitations, start conversion, and inspect the verified outcome. Use Cancel while working and Export receipt afterwards. Optional positional source and destination paths support repeatable fixture runs. Larger/smaller text controls are available. Full keyboard/screen reader and rendering certification is deferred to M5; targeted M1 smoke evidence is tracked separately.
+
+## Capabilities and fidelity
+
+| Content | PGN import/export | Native PlyByte |
+| --- | --- | --- |
+| Headers, moves, result, comments, NAGs, nested variations | Supported logical fields | Supported |
+| Custom starts, Chess960, null moves, underpromotion | Supported native parser/serializer cases | Supported |
+| Native entity IDs | Not representable; explicit drop authorization only | Supported |
+| Other native-only record facts | Rejected even with compatible policy | Native records retain these |
+| Malformed, truncated or unsupported PGN | Fail without publishing destination | Invalid native data fails |
+| Compressed PGN and other formats | Not implemented | Not implemented |
+
+Strict is the default. Compatible mode allows only dropping native white/black/event/site entity IDs when exporting PGN, with separate field counts, affected record count and up to ten examples. No blanket ignore-errors switch. PGN canonical spelling, whitespace, tag order, unknown-value spellings and source-local game IDs are not byte identity. Verification compares canonical board state, logical headers, moves and annotations/variation trees, and native record attributes in record order. The permitted projection is applied to the source only. SHA-256 uses the versioned logical digest schema in the receipt; JSON here is a digest encoding, not a native interchange format.
+
+Inspection previews at most 200 records (desktop 40); a PGN count beyond its preview is unknown until traversal. Preflight checks paths, format selection and policy, not the entire source; strict validation occurs during execution. Input detection uses a bounded content prefix and validates via the native reader. There are no fake progress events.
+
+## Safety and limits
+
+Output is written to a uniquely owned staging directory in the destination parent; native imports commit bounded batches of four games. Writer closure and native reopen are required before publication. Record counts and logical digests must agree. Finalization uses a same-filesystem hard link with no replacement, so filesystems without suitable hard-link support fail rather than silently overwrite. Cleanup is restricted to owned staging resources; a cleanup failure is reported in the receipt. Receipt export is also non-replacing. A failed or cancelled conversion never reports completion. The source is opened for read-only data access; native LMDB lock/ownership sidecars can be created or modified by the upstream read-only API. Do not concurrently change, rename or replace input files or parent directories while converting; PGN is not an external-write-resistant snapshot. This is not a crash-recovery or hostile-directory guarantee.
+
+The native map default is 16 GiB and its read lease is 120 seconds. Very large native reads may hit upstream resource limits. No throughput or scalability claim is made from the small regression corpus. UTF-8 PGN with explicit result and native supported variants only. More formats, alternate drivers, benchmark UI and public distribution remain out of scope.
+
+## Dependency provenance
+
+The exact resolved graph is in `Cargo.lock`; no mutable Git branch is used.
+
+| Dependency | Version / source | Identity |
+| --- | --- | --- |
+| GigaChess | crates.io 0.4.1 | d7aa8387acf9ed6e838248e6b3607b377ce652af |
+| ChessDB | crates.io 0.2.0 | 42d3ff7bec25590abb7f74a86c2137988b46e128 |
+| PlyByte native workspace | 0.3.0, immutable Git revision until registry publication verified | 0a5f59470ce36e03c2175c494aca1dc396597a69 |
+| GPUI Kit | crates.io 0.12.0 | locked registry checksum; prequalified GUI dependency family retained |
+| gpui-pre | crates.io 0.3.15 | locked registry checksum |
+| rfd | crates.io 0.18.0 | locked registry checksum |
+
+Published GigaChess and ChessDB archive VCS identities were checked locally. PlyByte and ChessDB qualification: [PlyByte correctness](https://github.com/itshak/plybyte/actions/runs/47796741895), [PlyByte packaging](https://github.com/itshak/plybyte/actions/runs/47796741898), [ChessDB qualification](https://github.com/itshak/chessdb/actions/runs/47796798154). Native upstream crates are MIT; application crates GPL-3.0-or-later. Full third-party distribution/license inventory remains a release gate. CBVault is not integrated or compiled into M1.
+
+## Reproducible evidence
+
+Implementation checkpoint [c6827fd](https://github.com/itshak/plybridge/commit/c6827fdeb7f7e2425e0fb8281447097995ec3512). Local Linux x64 diagnostic compiler 1.97.1; hosted product compiler 1.100.1.
+
+- Local locked fmt, strict headless Clippy, 10 regression tests and strict OpenSpec validation: passed.
+- Actual three-record CLI import/export/verify: passed, zero logical losses. [Receipt evidence](evidence/m1/c6827fd/cli-roundtrip.json).
+- Initial [product CI](https://github.com/itshak/plybridge/actions/runs/47798595408): Linux/macOS headless operations passed; desktop strict Clippy flagged a nested conditional; Windows checkout failed on long Git paths. Corrections are included in c6827fd.
+- [Corrected product matrix](https://github.com/itshak/plybridge/actions/runs/47800215145): status and actual screenshots are acceptance evidence only once completed and inspected.
+
+```sh
+cargo +1.100.1 fmt --all --check
+cargo +1.100.1 clippy --locked -p plybridge-conversion -p plybridge-cli --all-targets -- -D warnings
+cargo +1.100.1 test --locked -p plybridge-conversion -p plybridge-cli
+cargo +1.100.1 clippy --locked -p plybridge-desktop --all-targets -- -D warnings
+python3 scripts/m1/cli-smoke.py target/debug/plybridge results/m1
+openspec validate establish-first-conversion-workflow --strict
+```
+
+Do not archive the change or declare M1 accepted until native builds, applicable desktop runtime checks and owner acceptance are recorded.

@@ -6,3 +6,5 @@ Use authoritative ChessDB shared logical records, query semantics and capability
 Phases: qualified PGN/compressed PGN ↔ PlyByte and CBVault read → PGN/PlyByte; inspection/verification; optional comparative benchmark; additional version-specific drivers; CBVault write only after native writer qualification and upstream reopen/round trip. New destinations first, no in-place proprietary writes. Separate CLI and GUI. Browser subset, library management and opening books later. Synthetic GUI fixtures are not production chess contracts.
 
 The authoritative staged product plan is [roadmap.md](roadmap.md); the accepted GUI toolkit is [ADR-001](gui-decision.md). M1 is a PGN/PlyByte vertical slice, before CBVault integration.
+
+The implemented M1 production crate boundaries, native conversion semantics and qualification status are described in [the M1 product guide](m1-product.md).

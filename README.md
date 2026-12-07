@@ -2,7 +2,7 @@
 
 **Your chess data. Any format.** A local-first GPL desktop application and CLI for chess database conversion, inspection, verification and reproducible comparison.
 
-Status: comparative GUI lab closed; GPUI Kit selected for desktop development. First real PGN/PlyByte workflow proposed, not yet implemented. No production conversion or benchmark claims yet.
+Status: M1 developer preview in implementation and qualification. Real PGN/PlyByte conversion, inspection and logical verification are implemented in the shared native core and CLI; the GPUI desktop uses that core. See the [M1 product guide and qualification](docs/m1-product.md) for current evidence and limitations. Not a stable release.
 
 - [Architecture](docs/architecture.md)
 - [Product development roadmap](docs/roadmap.md)

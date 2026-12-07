@@ -1,0 +1,315 @@
+{
+  "inspection": {
+    "driver": {
+      "format": "pgn",
+      "id": "plybyte-pgn",
+      "version": "0.3.0+git.0a5f594",
+      "read": true,
+      "write": true,
+      "capabilities": [
+        "headers",
+        "moves",
+        "comments",
+        "nags",
+        "nested_variations",
+        "custom_starts",
+        "chess960",
+        "null_moves"
+      ],
+      "limitations": [
+        "UTF-8 PGN; explicit result required; unknown variants rejected",
+        "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling",
+        "Native-only facts and entity IDs are not representable"
+      ]
+    },
+    "record_count": 3,
+    "preview": [
+      {
+        "ordinal": 1,
+        "white": "Alice Example",
+        "black": "Bob Example",
+        "event": "PlyBridge original regression fixture",
+        "result": "WhiteWin",
+        "plies": 4
+      },
+      {
+        "ordinal": 2,
+        "white": "C",
+        "black": "D",
+        "event": "Original custom start",
+        "result": "Unfinished",
+        "plies": 3
+      },
+      {
+        "ordinal": 3,
+        "white": null,
+        "black": null,
+        "event": "Empty game",
+        "result": "Draw",
+        "plies": 0
+      }
+    ],
+    "preview_complete": true,
+    "native_format_revision": null,
+    "warnings": []
+  },
+  "import": {
+    "schema_version": 1,
+    "plan": {
+      "source": "annotated.pgn",
+      "destination": "fixture.plybyte",
+      "source_driver": {
+        "format": "pgn",
+        "id": "plybyte-pgn",
+        "version": "0.3.0+git.0a5f594",
+        "read": true,
+        "write": true,
+        "capabilities": [
+          "headers",
+          "moves",
+          "comments",
+          "nags",
+          "nested_variations",
+          "custom_starts",
+          "chess960",
+          "null_moves"
+        ],
+        "limitations": [
+          "UTF-8 PGN; explicit result required; unknown variants rejected",
+          "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling",
+          "Native-only facts and entity IDs are not representable"
+        ]
+      },
+      "destination_driver": {
+        "format": "plybyte",
+        "id": "plybyte-native",
+        "version": "0.3.0+git.0a5f594",
+        "read": true,
+        "write": true,
+        "capabilities": [
+          "headers",
+          "moves",
+          "comments",
+          "nags",
+          "nested_variations",
+          "custom_starts",
+          "chess960",
+          "null_moves",
+          "native_entity_ids",
+          "native_record_facts"
+        ],
+        "limitations": [
+          "Experimental single-file native format; lock/ownership sidecars may be created on read-only open",
+          "16 GiB default map bound; 120 second native read lease"
+        ]
+      },
+      "policy": "strict",
+      "warnings": [
+        "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.",
+        "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting."
+      ]
+    },
+    "outcome": "completed",
+    "written_records": 3,
+    "losses": {
+      "records": 0,
+      "fields": 0,
+      "white_ids": 0,
+      "black_ids": 0,
+      "event_ids": 0,
+      "site_ids": 0,
+      "examples": []
+    },
+    "verification": {
+      "equal": true,
+      "source_records": 3,
+      "destination_records": 3,
+      "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "digest_schema": "plybridge-logical-v1-sha256",
+      "policy": "strict",
+      "permitted_losses": {
+        "records": 0,
+        "fields": 0,
+        "white_ids": 0,
+        "black_ids": 0,
+        "event_ids": 0,
+        "site_ids": 0,
+        "examples": []
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.",
+      "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting."
+    ],
+    "staging_residue": null,
+    "elapsed_ms": 4
+  },
+  "native_inspection": {
+    "driver": {
+      "format": "plybyte",
+      "id": "plybyte-native",
+      "version": "0.3.0+git.0a5f594",
+      "read": true,
+      "write": true,
+      "capabilities": [
+        "headers",
+        "moves",
+        "comments",
+        "nags",
+        "nested_variations",
+        "custom_starts",
+        "chess960",
+        "null_moves",
+        "native_entity_ids",
+        "native_record_facts"
+      ],
+      "limitations": [
+        "Experimental single-file native format; lock/ownership sidecars may be created on read-only open",
+        "16 GiB default map bound; 120 second native read lease"
+      ]
+    },
+    "record_count": 3,
+    "preview": [
+      {
+        "ordinal": 1,
+        "white": "Alice Example",
+        "black": "Bob Example",
+        "event": "PlyBridge original regression fixture",
+        "result": "WhiteWin",
+        "plies": 4
+      },
+      {
+        "ordinal": 2,
+        "white": "C",
+        "black": "D",
+        "event": "Original custom start",
+        "result": "Unfinished",
+        "plies": 3
+      },
+      {
+        "ordinal": 3,
+        "white": null,
+        "black": null,
+        "event": "Empty game",
+        "result": "Draw",
+        "plies": 0
+      }
+    ],
+    "preview_complete": true,
+    "native_format_revision": 6,
+    "warnings": []
+  },
+  "export": {
+    "schema_version": 1,
+    "plan": {
+      "source": "fixture.plybyte",
+      "destination": "export.pgn",
+      "source_driver": {
+        "format": "plybyte",
+        "id": "plybyte-native",
+        "version": "0.3.0+git.0a5f594",
+        "read": true,
+        "write": true,
+        "capabilities": [
+          "headers",
+          "moves",
+          "comments",
+          "nags",
+          "nested_variations",
+          "custom_starts",
+          "chess960",
+          "null_moves",
+          "native_entity_ids",
+          "native_record_facts"
+        ],
+        "limitations": [
+          "Experimental single-file native format; lock/ownership sidecars may be created on read-only open",
+          "16 GiB default map bound; 120 second native read lease"
+        ]
+      },
+      "destination_driver": {
+        "format": "pgn",
+        "id": "plybyte-pgn",
+        "version": "0.3.0+git.0a5f594",
+        "read": true,
+        "write": true,
+        "capabilities": [
+          "headers",
+          "moves",
+          "comments",
+          "nags",
+          "nested_variations",
+          "custom_starts",
+          "chess960",
+          "null_moves"
+        ],
+        "limitations": [
+          "UTF-8 PGN; explicit result required; unknown variants rejected",
+          "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling",
+          "Native-only facts and entity IDs are not representable"
+        ]
+      },
+      "policy": "strict",
+      "warnings": [
+        "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.",
+        "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting."
+      ]
+    },
+    "outcome": "completed",
+    "written_records": 3,
+    "losses": {
+      "records": 0,
+      "fields": 0,
+      "white_ids": 0,
+      "black_ids": 0,
+      "event_ids": 0,
+      "site_ids": 0,
+      "examples": []
+    },
+    "verification": {
+      "equal": true,
+      "source_records": 3,
+      "destination_records": 3,
+      "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+      "digest_schema": "plybridge-logical-v1-sha256",
+      "policy": "strict",
+      "permitted_losses": {
+        "records": 0,
+        "fields": 0,
+        "white_ids": 0,
+        "black_ids": 0,
+        "event_ids": 0,
+        "site_ids": 0,
+        "examples": []
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.",
+      "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting."
+    ],
+    "staging_residue": null,
+    "elapsed_ms": 3
+  },
+  "verify": {
+    "equal": true,
+    "source_records": 3,
+    "destination_records": 3,
+    "source_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+    "destination_digest": "bfe3333272359b83d8b86c6735b7030983ed2403436d6772485101179ab85d4e",
+    "digest_schema": "plybridge-logical-v1-sha256",
+    "policy": "strict",
+    "permitted_losses": {
+      "records": 0,
+      "fields": 0,
+      "white_ids": 0,
+      "black_ids": 0,
+      "event_ids": 0,
+      "site_ids": 0,
+      "examples": []
+    }
+  }
+}
