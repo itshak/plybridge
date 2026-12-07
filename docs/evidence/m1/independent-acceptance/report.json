@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "reviewed_head": "e39b03a5c61ed51346f22caaed176b40a410ee2a",
+  "accepted_production_checkpoint": "5e71a0b127842ed2cfc6bf9763fdeb0e6798f46e",
+  "independent_local_checks": {
+    "production_regression_tests": 11,
+    "lab_tests": 9,
+    "headless_strict_clippy": "passed",
+    "format": "passed",
+    "openspec": "passed",
+    "fresh_fixture_records": 2,
+    "roundtrip_equal": true,
+    "digest": "76e278f7ce3a42e1cb8fd86bb38fe6126d86e8ad452bd683768b5a1dc0b58e2b",
+    "source_and_native_bytes_unchanged": true,
+    "nonreplacement": true,
+    "invalid_move_indicator_rejected": true,
+    "annotation_nag_variation_underpromotion_preserved": true,
+    "staging_residue": false
+  },
+  "verified_ci_runs": {
+    "47809466706": "four native targets passed",
+    "47809466966": "extended Linux keyboard and native chooser workflow passed",
+    "47809466884": "correctness passed",
+    "47831198131": "later visual refinement native product matrix passed",
+    "47831198133": "later visual refinement extended workflow failed focused destination visibility at 200 percent"
+  },
+  "artifact_identity_check": "archived core, CLI, desktop and lock blob identities match 5e71a0b",
+  "decision": "accept exact green functional production code and extended harness; preserve later refinement in original branch, requalify contrast and enlarged-text focus in M2",
+  "limits": "physical Mac launch and CLI only; no complete screen reader or Windows desktop qualification; no stable release"
+}

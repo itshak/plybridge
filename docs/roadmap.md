@@ -28,7 +28,7 @@ Keep sources immutable and never overwrite a destination by default.
 | M8 | add-reproducible-comparison-workbench | Opt-in fair conversion/search benchmarks, equivalent workloads, driver-vs-format comparisons, charts plus accessible tables, exportable methodology and receipts | M6; at least two qualified comparable paths |
 | M9 | qualify-proprietary-writes-and-legacy-formats | CBVault native writes only after independent writer, recovery, upstream reopen and round-trip qualification; additional legacy formats as separate changes | M2, M6; format-specific acceptance |
 
-M1 is the only active implementation proposal. Subsequent IDs are
+M1 was accepted at the qualified 5e71a0b production checkpoint on 2026-12-07. M2 is the only active implementation proposal. Subsequent IDs are
 roadmap entries, not prematurely specified active changes. Keep
 individual changes reviewable; split M7/M9 by concrete format/version.
 Product functionality may progress before M5; public stable distribution
@@ -37,7 +37,7 @@ environments permit. No automatic publication. Browser/mobile, opening
 books, engine analysis, full database editing and chess workstation
 features are separate future scope.
 
-## M1 exit gate
+## Accepted M1 exit gate
 Real local workflow, not a mock: open lawful PGN, display detected
 capabilities and bounded game preview, choose a new destination,
 convert with cancellation/progress, verify staged output by reopening
@@ -50,6 +50,9 @@ compatibility layer, or substitute a synthetic backend for real data.
 If the required upstream native contracts are unavailable, document the
 blocker and finish only independent work; do not mark M1 complete.
 No package release required at M1.
+
+## M2 immediate follow-up
+Requalify dark table-heading contrast and focus visibility at 200% text. The 672ade5 experimental refinement passed native builds but failed the new visibility assertion; it is preserved, not adopted. Do not silently drop this test. Preserve the accepted M1 conversion and extended keyboard evidence.
 
 ## Deferred acceptance inventory (from archived GUI lab)
 M5 owns the following as uncompleted gates, with exact protocol and

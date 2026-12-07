@@ -88,12 +88,6 @@ struct Workspace {
     destination_focus: FocusHandle,
     receipt_focus: FocusHandle,
     operation_focus: FocusHandle,
-    smaller_focus: FocusHandle,
-    larger_focus: FocusHandle,
-    appearance_focus: FocusHandle,
-    policy_focus: FocusHandle,
-    scroll: ScrollHandle,
-    focus_subscriptions: Vec<Subscription>,
     restore_source_focus: bool,
     dark: bool,
 }
@@ -102,7 +96,6 @@ impl Workspace {
         window.set_window_title("PlyBridge — Convert");
         let dark = ThemeMode::from(window.appearance()).is_dark();
         Theme::change(ThemeMode::from(window.appearance()), Some(window), cx);
-        Theme::update(cx, |theme| theme.table_head_foreground = theme.foreground);
         let table = cx.new(|cx| TableState::new(Games::default(), window, cx).row_selectable(true));
         let mut this = Self {
             source: None,
@@ -118,36 +111,9 @@ impl Workspace {
             destination_focus: cx.focus_handle(),
             receipt_focus: cx.focus_handle(),
             operation_focus: cx.focus_handle(),
-            smaller_focus: cx.focus_handle(),
-            larger_focus: cx.focus_handle(),
-            appearance_focus: cx.focus_handle(),
-            policy_focus: cx.focus_handle(),
-            scroll: ScrollHandle::new(),
-            focus_subscriptions: Vec::new(),
             restore_source_focus: false,
             dark,
         };
-        // These indices correspond to the direct children of the workspace
-        // scroll container. Reveal the focused section without scrolling the
-        // preview's own virtual table or changing its selected game.
-        let table_focus = this.table.read(cx).focus_handle(cx);
-        for (handle, section) in [
-            (this.smaller_focus.clone(), 0),
-            (this.larger_focus.clone(), 0),
-            (this.appearance_focus.clone(), 0),
-            (this.source_focus.clone(), 2),
-            (table_focus, 3),
-            (this.destination_focus.clone(), 4),
-            (this.policy_focus.clone(), 4),
-            (this.operation_focus.clone(), 5),
-            (this.receipt_focus.clone(), 5),
-        ] {
-            this.focus_subscriptions
-                .push(cx.on_focus(&handle, window, move |this, _, cx| {
-                    this.scroll.scroll_to_item(section);
-                    cx.notify();
-                }));
-        }
         // Optional local source argument for opening files and reproducible runtime tests.
         let mut args = std::env::args_os().skip(1);
         if let Some(source) = args.next() {
@@ -159,12 +125,7 @@ impl Workspace {
     fn set_scale(&mut self, scale: u32, window: &mut Window, cx: &mut Context<Self>) {
         self.scale = scale.clamp(100, 200);
         let size = px(16. * self.scale as f32 / 100.);
-        Theme::update(cx, |theme| {
-            theme.font_size = size;
-            // The default dark table header is low-contrast. Use the same
-            // readable foreground as the rest of the workspace in both modes.
-            theme.table_head_foreground = theme.foreground;
-        });
+        Theme::update(cx, |theme| theme.font_size = size);
         window.set_rem_size(size);
         self.table.update(cx, |table, cx| {
             table.delegate_mut().1 = self.scale;
@@ -396,7 +357,7 @@ impl Render for Workspace {
                 )));
             }
         }
-        let mut actions = div().h_flex().flex_wrap().gap_2();
+        let mut actions = div().h_flex().gap_2();
         if busy {
             actions = actions.child(
                 Button::new("cancel")
@@ -444,14 +405,14 @@ impl Render for Workspace {
                     })),
             );
         }
-        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().track_scroll(&self.scroll).p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
+        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3().bg(cx.theme().background).text_color(cx.theme().foreground)
             .child(div().h_flex().flex_wrap().justify_between().items_center()
                 .child(div().text_2xl().font_semibold().child("PlyBridge"))
                 .child(div().h_flex().flex_wrap().gap_2().items_center()
                     .child(Label::new(format!("Text size {}%", self.scale)))
-                    .child(Button::new("smaller").label("Smaller text").track_focus(&self.smaller_focus).on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale.saturating_sub(25), w, cx); })))
-                    .child(Button::new("larger").label("Larger text").track_focus(&self.larger_focus).on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale + 25, w, cx); })))
-                    .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).track_focus(&self.appearance_focus).on_click(cx.listener(|this, _, w, cx| {
+                    .child(Button::new("smaller").label("Smaller text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale.saturating_sub(25), w, cx); })))
+                    .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.set_scale(this.scale + 25, w, cx); })))
+                    .child(Button::new("appearance").label(if self.dark { "Light appearance" } else { "Dark appearance" }).on_click(cx.listener(|this, _, w, cx| {
                         this.dark = !this.dark;
                         Theme::change(if this.dark { ThemeMode::Dark } else { ThemeMode::Light }, Some(w), cx);
                         this.set_scale(this.scale, w, cx);
@@ -481,7 +442,7 @@ impl Render for Workspace {
                 }))))
                 .child(Label::new(dest_label)).child(Label::new(destination_info))
                 .child(Label::new(if self.policy == core::Policy::Strict { "Fidelity: Strict (default; fail on unsupported content)" } else { "Fidelity: Allow removal of native entity IDs only" }))
-                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).track_focus(&self.policy_focus).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
+                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
                     this.policy = if this.policy == core::Policy::Strict { core::Policy::DropEntityIds } else { core::Policy::Strict };
                     cx.notify();
                 })))))

@@ -1,0 +1,13 @@
+[Event "Independent acceptance"]
+[White "Test White"]
+[Black "Test Black"]
+[Result "1/2-1/2"]
+
+1. d4 {root} d5 (1... Nf6 $5 2. c4 (2. Nf3)) 2. c4 e6 1/2-1/2
+
+[Event "Promotion"]
+[SetUp "1"]
+[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 27"]
+[Result "*"]
+
+27. a8=R *

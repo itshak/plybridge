@@ -1,6 +1,6 @@
 # First conversion workflow (M1 developer preview)
 
-Status: M1 functional and extended interaction qualification passed at 5e71a0b. Final readability/focus refinements at 672ade5 are undergoing separate requalification; the prior green checkpoint remains reproducible. Owner acceptance is not yet recorded. This is not a stable release. Use disposable copies of your data until acceptance.
+Status: M1 accepted for development on 2026-12-07 following independent review authorized by the owner. The accepted production code and extended desktop harness are exactly 5e71a0b. Later experimental visual refinements are preserved but not adopted. This is not a stable release; use disposable data copies.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ cargo +1.100.1 run --locked -p plybridge-desktop
 
 All output paths must be new. CLI options include explicit source/destination formats (`pgn`, `plybyte`), `--json` for structured stdout, `--receipt` for a new receipt file and `--allow-entity-id-loss` for PGN output only. Progress goes to stderr; Ctrl+C requests cooperative cancellation. Exit statuses: 0 success/equality, 1 failure, 2 logical inequality for standalone verification, 130 cancellation (argument errors use Clap's exit status). A preflight failure is an error rather than a completed conversion receipt.
 
-Desktop: open a source, inspect its real preview and driver, choose a new destination of the opposite format, review fidelity limitations, start conversion, and inspect the verified outcome. Use Cancel while working and Export receipt afterwards. Optional positional source and destination paths support repeatable fixture runs. Larger/smaller text controls adjust the application theme font size and table sizing from 100% to 200%. The final visual refinement uses the readable workspace foreground for preview headings and reveals the focused workspace section when tabbing. The initial appearance follows the native window; the appearance button toggles the application theme only. Full keyboard/screen reader and rendering certification is deferred to M5; targeted M1 smoke evidence is tracked separately.
+Desktop: open a source, inspect its real preview and driver, choose a new destination of the opposite format, review fidelity limitations, start conversion, and inspect the verified outcome. Use Cancel while working and Export receipt afterwards. Optional positional source and destination paths support repeatable fixture runs. Larger/smaller text controls adjust the application theme font size and table sizing from 100% to 200%. The experimental visual refinement attempted better preview heading contrast and automatic focus reveal; it was not adopted because its extended viewport test failed. These fixes are tracked in M2. The initial appearance follows the native window; the appearance button toggles the application theme only. Full keyboard/screen reader and rendering certification is deferred to M5; targeted M1 smoke evidence is tracked separately.
 
 ## Capabilities and fidelity
 
@@ -96,7 +96,7 @@ openspec validate establish-first-conversion-workflow --strict
 - **Qualified functional checkpoint [5e71a0b](https://github.com/itshak/plybridge/commit/5e71a0b127842ed2cfc6bf9763fdeb0e6798f46e)**: [product matrix](https://github.com/itshak/plybridge/actions/runs/47809466706), [correctness](https://github.com/itshak/plybridge/actions/runs/47809466884), and [extended real desktop interaction](https://github.com/itshak/plybridge/actions/runs/47809466966) all passed. Both GUI directions were executed via real keyboard traversal and real native file chooser windows on a disposable X11/AT-SPI session, with matching independent CLI digests. Eight actual file chooser interactions included source cancellation, focus restoration, source selection, destination selection, and receipt export. The run also exercised actual conversion cancellation, source-byte preservation, stage cleanup, application-only appearance switching and all scale settings up to 200%.
 - [Extended machine-readable report](evidence/m1/5e71a0b/extended/desktop-extended.json), [four native target evidence](evidence/m1/5e71a0b/).
 - **Physical Apple Silicon Mac:** [test report](evidence/m1/7891113/physical-mac/report.json) and [actual window capture](evidence/m1/7891113/physical-mac/mac-desktop-preview.png). CI-built native executables were checksum-verified, the physical Mac CLI completed both directions with logical equality, and the ad-hoc-signed test app bundle launched and displayed the fixture. The screenshot is resized from the actual captured window. The executable's production source and lock graph are identical to 5e71a0b. Mac accessibility automation and event posting were not authorized by existing OS permissions; no settings changed. This is physical launch/render and CLI evidence, not macOS keyboard or VoiceOver qualification.
-- **Final visual refinement [672ade5](https://github.com/itshak/plybridge/commit/672ade55fc2822eb92a8233313eae4506cfd9eb2)**: visual inspection of the actual dark and enlarged screenshots found low-contrast table column headings and motivated explicit keyboard focus reveal in the scrollable workspace. Uses toolkit theme and scroll APIs, not an alternative widget system. The extended test adds actual screenshot contrast diagnostics and a keyboard export at 200% with focused controls within the viewport. [New product matrix](https://github.com/itshak/plybridge/actions/runs/47831198131), [extended interaction](https://github.com/itshak/plybridge/actions/runs/47831198133). Do not claim the refined checkpoint qualified before the results are available.
+- **Final visual refinement [672ade5](https://github.com/itshak/plybridge/commit/672ade55fc2822eb92a8233313eae4506cfd9eb2)**: visual inspection of the actual dark and enlarged screenshots found low-contrast table column headings and motivated explicit keyboard focus reveal in the scrollable workspace. Uses toolkit theme and scroll APIs, not an alternative widget system. The extended test adds actual screenshot contrast diagnostics and a keyboard export at 200% with focused controls within the viewport. [New product matrix](https://github.com/itshak/plybridge/actions/runs/47831198131), [extended interaction](https://github.com/itshak/plybridge/actions/runs/47831198133). The native product matrix passed; extended interaction failed at 200% text because the focused destination control was outside the viewport. The accepted code/harness is restored to the exact green 5e71a0b baseline. The experimental change is preserved on the original implementation branch and in history.
 
 ### Actual screenshots
 
@@ -110,8 +110,26 @@ All screenshots below are actual app captures of the stated historical checkpoin
 - [Linux dark appearance](evidence/m1/5e71a0b/extended/desktop-dark.png) and [200% text](evidence/m1/5e71a0b/extended/desktop-dark-200.png) (pre-refinement heading contrast).
 - [Physical macOS preview](evidence/m1/7891113/physical-mac/mac-desktop-preview.png) (pre-refinement).
 
-## Owner acceptance and remaining checks
+## Owner-authorized independent acceptance — 2026-12-07
 
-The 5e71a0b functional checkpoint has passed every scoped native build and the extended Linux product interaction workflow. The final targeted readability/focus change is undergoing requalification. Physical macOS keyboard and full assistive-technology testing are not claimed: the physical Mac's existing automation permissions prevent remote input/AX interaction. Both Windows targets are native build and CLI qualified, not physical desktop tested. M5 remains the comprehensive screen-reader, native desktop rendering, magnification and accessibility certification gate. The native read-lease/map limits and documented supported PGN syntax remain explicit.
+The coordinator independently checked the code, exact CI head SHAs and
+archived executable source/lock blob identities, reran 11 native
+regression tests and 9 lab tests, fmt, strict headless Clippy and strict
+OpenSpec, and exercised an independently authored two-game PGN fixture
+through both conversion directions. Logical equality, nested variation,
+annotation, NAG and underpromotion preservation, source-byte preservation,
+no-replace behavior, malformed move indicator rejection and staging
+cleanup passed. See [independent report](evidence/m1/independent-acceptance/report.json)
+and [original independent fixture](evidence/m1/independent-acceptance/independent.pgn).
 
-The technical acceptance evidence is preserved and can be reviewed without requiring the owner to repeat the automated tests. Owner acceptance is a separate product decision: review the real application screenshots and behavior, accept the documented scope/limitations, and authorize completion of M1. Do not archive, release, or advance to M2 without that decision.
+Accept M1 at production checkpoint 5e71a0b, with all documented
+limitations. The later experimental 672ade5 refinement passed the native
+product matrix but failed its new enlarged-text visibility assertion.
+Restore the exact previously qualified production code and extended
+harness rather than merge the failing refinement. The original
+implementation branch at e39b03a preserves the experiment and its evidence.
+M2 must independently fix and qualify both dark heading contrast and
+keyboard focus visibility at enlarged text; M5 remains the comprehensive
+reader, rendering, magnification and packaging gate. Full AT certification,
+macOS GUI input automation, Windows interactive desktop and stable
+distribution are not claimed. No release is authorized.

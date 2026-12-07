@@ -10,7 +10,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from PIL import Image
 
 spec = importlib.util.spec_from_file_location("lab_atspi", "scripts/linux/atspi-smoke.py")
 at = importlib.util.module_from_spec(spec)
@@ -122,46 +121,6 @@ def screenshot(name):
     subprocess.run(["import", "-window", main_window, str(out / name)], check=True)
 
 
-def control_rect(name, role=None):
-    data, elements = at.tree(app)
-    for item, element in zip(data, elements):
-        if item["name"] == name and (role is None or item["role"] == role):
-            comp = element.get_component_iface()
-            if comp:
-                rect = comp.get_extents(at.Atspi.CoordType.SCREEN)
-                geo = dict(line.split("=", 1) for line in xdo("getwindowgeometry", "--shell", main_window).splitlines() if "=" in line)
-                x, y = rect.x - int(geo["X"]), rect.y - int(geo["Y"])
-                return (x, y, rect.width, rect.height, int(geo["WIDTH"]), int(geo["HEIGHT"]))
-    return None
-
-
-def visible_control(name):
-    rect = control_rect(name, "push button") or control_rect(name, "button")
-    if not rect:
-        return False
-    x, y, w, h, width, height = rect
-    return w > 0 and h > 0 and x >= -2 and y >= -2 and x+w <= width+2 and y+h <= height+2
-
-
-def header_contrast(screenshot_name):
-    rect = control_rect("Game", "column header")
-    assert rect, "Game column header geometry unavailable"
-    x, y, w, h, width, height = rect
-    assert 0 <= x < x+w <= width and 0 <= y < y+h <= height, rect
-    im = Image.open(out / screenshot_name).convert("RGB")
-    # Ignore the border and measure the actually rendered letter strokes against
-    # the dominant dark cell background. Percentile avoids isolated artifacts.
-    rgb = list(im.crop((x+4, y+4, x+w-4, y+h-4)).getdata())
-    def linear(v):
-        v = v / 255.0
-        return v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4
-    lum = sorted(.2126*linear(r)+.7152*linear(g)+.0722*linear(b) for r,g,b in rgb)
-    background, text = lum[len(lum)//2], lum[int(.99*(len(lum)-1))]
-    contrast = (text+.05)/(background+.05)
-    assert contrast >= 4.5, f"Dark preview header rendered contrast {contrast:.2f}:1"
-    return round(contrast, 2)
-
-
 def verify(a, b):
     result = json.loads(subprocess.check_output([str(cli), "--json", "verify", str(a), str(b)], text=True))
     assert result["equal"], result
@@ -231,28 +190,11 @@ try:
         wait(lambda: has("Light appearance"), "Dark appearance state missing")
         screenshot("desktop-dark.png")
         checks["dark_appearance"] = True
-        checks["dark_header_contrast_approx"] = header_contrast("desktop-dark.png")
         for percent in (125, 150, 175, 200):
             press("Larger text")
             wait(lambda: has(f"Text size {percent}%"), f"No {percent}% text state")
         screenshot("desktop-dark-200.png")
         checks["text_200"] = True
-        checks["dark_header_200_contrast_approx"] = header_contrast("desktop-dark-200.png")
-        # At enlarged text, tab to the lower section and check the actual
-        # focused control is in the window, not merely in the accessibility tree.
-        navigate("Choose destination…")
-        wait(lambda: visible_control("Choose destination…"), "Focused destination control outside enlarged viewport")
-        screenshot("desktop-200-destination-focus.png")
-        key("Return")
-        large_export = directory / "large-export.pgn"
-        dialog("Choose destination", large_export)
-        wait(lambda: has("Path preflight passed"), "Enlarged export preflight missing")
-        navigate("Start conversion")
-        wait(lambda: visible_control("Start conversion"), "Focused start control outside enlarged viewport")
-        key("Return")
-        wait(lambda: has("Completed: 3 records; verification passed; 0 lost fields."), "Enlarged export failed")
-        checks["keyboard_export_200"] = verify(source, large_export)
-        screenshot("desktop-200-completed.png")
         for percent in (175, 150, 125, 100):
             press("Smaller text")
             wait(lambda: has(f"Text size {percent}%"), f"No {percent}% text state")
