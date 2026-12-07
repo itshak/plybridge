@@ -76,17 +76,25 @@ def dialog(title, path=None):
     # currently does not forward the title. Identify a newly visible native
     # chooser rather than assuming the fallback uses the requested name.
     def chooser():
-        for win in reversed(windows(".*")):
+        candidates = []
+        for win in windows(".*"):
             if win in baseline_windows or win == main_window:
                 continue
-            name = xdo("getwindowname", win)
-            if title in name or any(word in name.lower() for word in ("file", "open", "save", "select", "zenity")):
-                return win
-        return None
+            try:
+                geometry = dict(line.split("=", 1) for line in xdo("getwindowgeometry", "--shell", win).splitlines() if "=" in line)
+                width, height = int(geometry["WIDTH"]), int(geometry["HEIGHT"])
+                name = xdo("getwindowname", win)
+                # GTK may expose a tiny named utility window before the real
+                # chooser. Select the new large mapped window, not that helper.
+                if width >= 250 and height >= 180:
+                    candidates.append((width * height, win, name))
+            except (subprocess.CalledProcessError, KeyError, ValueError):
+                continue
+        return max(candidates)[1] if candidates else None
     win = wait(chooser, f"No real {title} dialog")
     checks.setdefault("dialog_windows", []).append({"operation": title, "window_title": xdo("getwindowname", win)})
     xdo("windowfocus", "--sync", win)
-    time.sleep(.3)
+    time.sleep(.7)
     if path is None:
         key("Escape")
     else:
@@ -94,8 +102,17 @@ def dialog(title, path=None):
         time.sleep(.3)
         key("ctrl+a")
         xdo("type", "--clearmodifiers", "--", str(path))
+        time.sleep(.3)
         key("Return")
-    wait(lambda: win not in windows(".*"), f"{title} dialog did not close")
+        time.sleep(.8)
+        if win in windows(".*"):
+            key("Return")
+    try:
+        wait(lambda: win not in windows(".*"), f"{title} dialog did not close")
+    except AssertionError:
+        subprocess.run(["import", "-window", win, str(out / "native-dialog-failure.png")], check=False)
+        checks["visible_windows_at_failure"] = [{"id": w, "name": xdo("getwindowname", w)} for w in windows(".*")]
+        raise
     xdo("windowfocus", "--sync", main_window)
     time.sleep(.3)
 

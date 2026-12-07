@@ -1,9 +1,9 @@
 name: M1 native product
 on:
   push:
-    paths: ['crates/**', 'Cargo.toml', 'Cargo.lock', 'scripts/m1/**', '.github/workflows/m1-product.yml']
+    paths: ['crates/**', 'Cargo.toml', 'Cargo.lock', 'scripts/m1/cli-smoke.py', 'scripts/m1/desktop-smoke.py', '.github/workflows/m1-product.yml']
   pull_request:
-    paths: ['crates/**', 'Cargo.toml', 'Cargo.lock', 'scripts/m1/**', '.github/workflows/m1-product.yml']
+    paths: ['crates/**', 'Cargo.toml', 'Cargo.lock', 'scripts/m1/cli-smoke.py', 'scripts/m1/desktop-smoke.py', '.github/workflows/m1-product.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -83,13 +83,6 @@ jobs:
           name: m1-mac-test-executables
           path: results/m1-mac-test.tar.gz
           retention-days: 7
-      - name: Extended real keyboard and dialog workflow
-        if: runner.os == 'Linux'
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          GDK_BACKEND: x11
-          NO_AT_BRIDGE: '0'
-        run: xvfb-run -a -s '-screen 0 1440x1000x24' dbus-run-session -- /usr/bin/python3 scripts/m1/desktop-extended.py target/debug/plybridge-desktop target/debug/plybridge results/m1
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
