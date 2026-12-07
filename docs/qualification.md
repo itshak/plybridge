@@ -72,3 +72,14 @@ These are single debug virtual-display process-tree RSS samples and
 window discovery times, not matched renderer benchmarks:
 Slint 193752 KiB / 2782 ms, egui 193016 KiB / 1328 ms, Tauri
 452312 KiB / 743 ms. Tauri includes WebKit subprocesses.
+
+## Virtual table experiment
+The four probes now expose the same lazy four-column synthetic game table
+(Game, White, Black, Result). GPUI uses DataTable with explicit cell_label
+and cell_text hooks; Slint uses StandardTableView with a lazy Model;
+egui uses ScrollArea::show_rows; Tauri uses a bounded DOM table with
+windowed Rust IPC requests (maximum 100 rows) and aria-rowcount/rowindex.
+Navigation and stable identity selection share TableOrder and LabState.
+A filtered-out selection is invalidated; a retained game ID survives
+reordering. Actual UIA/AX behavior, large-range scrolling, keyboard
+navigation and performance still require the new revision's evidence.

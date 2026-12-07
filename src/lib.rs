@@ -2,6 +2,7 @@
 pub mod job;
 pub mod lab;
 pub mod paging;
+pub mod table;
 use std::sync::atomic::{AtomicBool, Ordering};
 pub const ROWS: usize = 1_000_000;
 pub const MAX_PAGE: usize = 4096;

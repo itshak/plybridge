@@ -1,5 +1,5 @@
 //! Bounded synthetic navigation, shared across all GUI candidates.
-use crate::{ROWS, row};
+use crate::{ROWS, row, table::TableOrder};
 pub const PAGE_SIZE: usize = 20;
 pub const ACTIONS: [(&str, &str); 6] = [
     ("first", "First"),
@@ -16,6 +16,15 @@ pub struct PageState {
     even_only: bool,
 }
 impl PageState {
+    pub fn offset(&self) -> usize {
+        self.offset
+    }
+    pub fn order(&self) -> TableOrder {
+        TableOrder {
+            reverse: self.reverse,
+            even_only: self.even_only,
+        }
+    }
     pub fn count(&self) -> usize {
         if self.even_only { ROWS / 2 } else { ROWS }
     }

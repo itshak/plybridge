@@ -1,15 +1,22 @@
-use plybridge_lab::lab::LabState;
+use plybridge_lab::{
+    lab::LabState,
+    table::{HEADERS, TableOrder},
+};
 use std::{cell::RefCell, rc::Rc};
 slint::slint! {
-    import { Button, VerticalBox, HorizontalBox, ListView } from "std-widgets.slint";
+    import { Button, VerticalBox, HorizontalBox, StandardTableView } from "std-widgets.slint";
     export component Probe inherits Window {
         title: "PlyBridge Slint lab";
         preferred-width: 900px;
         preferred-height: 650px;
         in property <string> heading;
         in property <string> status;
-        in property <[string]> rows;
+        in property <string> selection;
+        in property <[[StandardListViewItem]]> rows;
+        in property <[TableColumn]> headers;
         callback navigate(string);
+        callback selected(int);
+        public function reveal(index: int) { table.set-current-row(index); }
         VerticalBox {
             Text { text: "PlyBridge Slint lab"; }
             HorizontalBox {
@@ -27,23 +34,54 @@ slint::slint! {
             }
             Text { text: root.status; }
             Text { text: root.heading; }
-            ListView { for row in root.rows: Text { text: row; height: 24px; } }
+            Text { text: root.selection; }
+            table := StandardTableView {
+                accessible-label: "Synthetic games";
+                columns: root.headers;
+                rows: root.rows;
+                current-row-changed(index) => { root.selected(index); }
+            }
         }
     }
 }
+struct Rows(TableOrder);
+impl slint::Model for Rows {
+    type Data = slint::ModelRc<slint::StandardListViewItem>;
+    fn row_count(&self) -> usize {
+        self.0.count()
+    }
+    fn row_data(&self, row: usize) -> Option<Self::Data> {
+        self.0.id(row)?;
+        let cells = (0..HEADERS.len())
+            .map(|c| {
+                slint::StandardListViewItem::from(slint::SharedString::from(
+                    self.0.cell(row, c).unwrap(),
+                ))
+            })
+            .collect::<Vec<_>>();
+        Some(slint::ModelRc::new(slint::VecModel::from(cells)))
+    }
+    fn model_tracker(&self) -> &dyn slint::ModelTracker {
+        &()
+    }
+}
 fn refresh(ui: &Probe, state: &LabState) {
-    ui.set_heading(state.heading().into());
+    ui.set_heading(format!("{} logical rows", state.order().count()).into());
     ui.set_status(state.status().into());
-    let rows = state
-        .rows()
-        .into_iter()
-        .map(slint::SharedString::from)
-        .collect::<Vec<_>>();
-    ui.set_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    ui.set_selection(state.selection_label().into());
 }
 fn main() -> Result<(), slint::PlatformError> {
     let ui = Probe::new()?;
     let page = Rc::new(RefCell::new(LabState::default()));
+    let columns = HEADERS
+        .iter()
+        .map(|title| slint::TableColumn {
+            title: (*title).into(),
+            ..Default::default()
+        })
+        .collect::<Vec<_>>();
+    ui.set_headers(slint::ModelRc::new(slint::VecModel::from(columns)));
+    ui.set_rows(slint::ModelRc::new(Rows(page.borrow().order())));
     refresh(&ui, &page.borrow());
     let timer = slint::Timer::default();
     let timer_page = page.clone();
@@ -60,12 +98,45 @@ fn main() -> Result<(), slint::PlatformError> {
             }
         },
     );
+    let selection_page = page.clone();
+    let selection_ui = ui.as_weak();
+    ui.on_selected(move |index| {
+        if index < 0 {
+            return;
+        }
+        let mut state = selection_page.borrow_mut();
+        if let Some(id) = state.order().id(index as usize) {
+            state.action(&format!("select:{id}"));
+            if let Some(ui) = selection_ui.upgrade() {
+                ui.set_selection(state.selection_label().into());
+            }
+        }
+    });
     let weak = ui.as_weak();
     ui.on_navigate(move |action| {
-        let mut page = page.borrow_mut();
-        page.action(action.as_str());
+        let (order, changed, position) = {
+            let mut state = page.borrow_mut();
+            let before = state.order();
+            state.action(action.as_str());
+            if let Some(ui) = weak.upgrade() {
+                refresh(&ui, &state);
+            }
+            (
+                state.order(),
+                before != state.order(),
+                state.selection_position().unwrap_or(state.offset()),
+            )
+        };
         if let Some(ui) = weak.upgrade() {
-            refresh(&ui, &page);
+            if changed {
+                ui.set_rows(slint::ModelRc::new(Rows(order)));
+            }
+            if matches!(
+                action.as_str(),
+                "first" | "previous" | "next" | "last" | "sort" | "filter"
+            ) {
+                ui.invoke_reveal(position as i32);
+            }
         }
     });
     ui.run()
