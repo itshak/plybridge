@@ -955,7 +955,8 @@ dependencies = [
 [[package]]
 name = "chessdb"
 version = "0.2.0"
-source = "git+https://github.com/itshak/chessdb.git?rev=06b34e0605ed675696d503db1a7aa21e497fbc6e#06b34e0605ed675696d503db1a7aa21e497fbc6e"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ee2468954c91f9ddf6d79ff914c0357192d945692cc5239c3992209b720e8c6"
 dependencies = [
  "gigachess",
  "serde",
@@ -2125,7 +2126,8 @@ dependencies = [
 [[package]]
 name = "gigachess"
 version = "0.4.1"
-source = "git+https://github.com/itshak/gigachess-rs.git?rev=d7aa8387acf9ed6e838248e6b3607b377ce652af#d7aa8387acf9ed6e838248e6b3607b377ce652af"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c23f788e7b4e46b74d3bf1f23523b36b2322b2c737de8dcc42822e2ba9fbf2fa"
 dependencies = [
  "arrayvec",
  "rayon",
@@ -5357,7 +5359,7 @@ version = "0.0.1"
 [[package]]
 name = "plybyte"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "chessdb",
  "plybyte-core",
@@ -5367,7 +5369,7 @@ dependencies = [
 [[package]]
 name = "plybyte-core"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5377,7 +5379,7 @@ dependencies = [
 [[package]]
 name = "plybyte-heed3"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "aead",
  "bitflags 2.13.2",
@@ -5396,7 +5398,7 @@ dependencies = [
 [[package]]
 name = "plybyte-index"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "chessdb",
  "gigachess",
@@ -5412,7 +5414,7 @@ dependencies = [
 [[package]]
 name = "plybyte-lmdb-sys"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "cc",
  "libc",
@@ -5421,7 +5423,7 @@ dependencies = [
 [[package]]
 name = "plybyte-native"
 version = "0.3.0"
-source = "git+https://github.com/itshak/plybyte.git?rev=b1cd2383bf656a517f0f1e03995f29a66dfa782e#b1cd2383bf656a517f0f1e03995f29a66dfa782e"
+source = "git+https://github.com/itshak/plybyte.git?rev=0a5f59470ce36e03c2175c494aca1dc396597a69#0a5f59470ce36e03c2175c494aca1dc396597a69"
 dependencies = [
  "bincode",
  "chessdb",
@@ -9171,18 +9173,3 @@ dependencies = [
  "syn 3.0.10",
  "winnow 1.0.5",
 ]
-
-[[patch.unused]]
-name = "cbvault"
-version = "0.5.0"
-source = "git+https://github.com/itshak/cbvault.git?rev=21f4a07f597e82c32ef9b234709c766d5dda9543#21f4a07f597e82c32ef9b234709c766d5dda9543"
-
-[[patch.unused]]
-name = "cbvault-chess"
-version = "0.5.0"
-source = "git+https://github.com/itshak/cbvault.git?rev=21f4a07f597e82c32ef9b234709c766d5dda9543#21f4a07f597e82c32ef9b234709c766d5dda9543"
-
-[[patch.unused]]
-name = "cbvault-format"
-version = "0.5.0"
-source = "git+https://github.com/itshak/cbvault.git?rev=21f4a07f597e82c32ef9b234709c766d5dda9543#21f4a07f597e82c32ef9b234709c766d5dda9543"

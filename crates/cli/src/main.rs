@@ -67,6 +67,10 @@ enum Command {
 fn format(path: &std::path::Path, hint: Option<FileFormat>) -> core::Result<Format> {
     hint.map(Into::into).map_or_else(|| core::detect(path), Ok)
 }
+fn output_format(path: &std::path::Path, hint: Option<FileFormat>) -> core::Result<Format> {
+    hint.map(Into::into)
+        .map_or_else(|| core::destination_format(path), Ok)
+}
 fn policy(allow: bool) -> Policy {
     if allow {
         Policy::DropEntityIds
@@ -101,6 +105,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                         .record_count
                         .map_or("not counted".into(), |n| n.to_string())
                 );
+                println!("Capabilities: {:?}", result.driver.capabilities);
                 for row in result.preview {
                     println!(
                         "{}  {} – {}  {}  {} plies",
@@ -132,7 +137,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 &source,
                 format(&source, source_format)?,
                 &destination,
-                format(&destination, destination_format)?,
+                output_format(&destination, destination_format)?,
                 policy(allow_entity_id_loss),
             )?;
             let mut last = None;

@@ -75,6 +75,9 @@ struct Workspace {
     cancel: Option<core::Cancel>,
     table: Entity<TableState<Games>>,
     scale: u32,
+    source_focus: FocusHandle,
+    destination_focus: FocusHandle,
+    receipt_focus: FocusHandle,
 }
 impl Workspace {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -90,6 +93,9 @@ impl Workspace {
             cancel: None,
             table,
             scale: 100,
+            source_focus: cx.focus_handle(),
+            destination_focus: cx.focus_handle(),
+            receipt_focus: cx.focus_handle(),
         };
         // Optional local source argument for opening files and reproducible runtime tests.
         let mut args = std::env::args_os().skip(1);
@@ -256,13 +262,25 @@ impl Render for Workspace {
             .is_some_and(|i| i.driver.format == core::Format::PlyByte);
         let mut details = div().v_flex().gap_1();
         if let Some(i) = &self.inspection {
-            for message in i.driver.limitations.iter().chain(&i.warnings) {
-                details = details.child(Label::new(message.clone()));
+            for (index, message) in i.driver.limitations.iter().chain(&i.warnings).enumerate() {
+                details = details.child(Label::new(message.clone()).id(("source-detail", index)));
+            }
+            let destination_driver = i.driver.format.other().driver();
+            for (index, message) in destination_driver.limitations.iter().enumerate() {
+                details = details.child(
+                    Label::new(format!("Output: {message}")).id(("destination-detail", index)),
+                );
             }
         }
         if let Some(r) = &self.receipt {
-            for message in r.errors.iter().chain(&r.warnings).chain(&r.losses.examples) {
-                details = details.child(Label::new(message.clone()));
+            for (index, message) in r
+                .errors
+                .iter()
+                .chain(&r.warnings)
+                .chain(&r.losses.examples)
+                .enumerate()
+            {
+                details = details.child(Label::new(message.clone()).id(("receipt-detail", index)));
             }
             if let Some(residue) = &r.staging_residue {
                 details = details.child(Label::new(format!(
@@ -292,24 +310,28 @@ impl Render for Workspace {
             );
         }
         if self.receipt.is_some() && !busy {
-            actions = actions.child(Button::new("receipt").label("Export receipt").on_click(
-                cx.listener(|this, _, _, cx| {
-                    if let Some(path) = rfd::FileDialog::new()
-                        .set_file_name("conversion-receipt.json")
-                        .save_file()
-                    {
-                        if let Some(receipt) = &this.receipt {
+            actions = actions.child(
+                Button::new("receipt")
+                    .label("Export receipt")
+                    .track_focus(&self.receipt_focus)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        let path = rfd::FileDialog::new()
+                            .set_file_name("conversion-receipt.json")
+                            .save_file();
+                        this.receipt_focus.focus(window, cx);
+                        if let Some(path) = path
+                            && let Some(receipt) = &this.receipt
+                        {
                             this.status = match core::export_receipt(&path, receipt) {
                                 Ok(()) => "Receipt exported.".into(),
                                 Err(e) => format!("Receipt export failed: {e}"),
                             };
                             cx.notify();
                         }
-                    }
-                }),
-            ));
+                    })),
+            );
         }
-        div().v_flex().size_full().p_5().gap_3()
+        div().id("conversion-workspace").v_flex().size_full().overflow_y_scroll().p_5().gap_3()
             .child(div().h_flex().justify_between().items_center()
                 .child(div().text_xl().child("PlyBridge"))
                 .child(div().h_flex().gap_2()
@@ -317,16 +339,20 @@ impl Render for Workspace {
                     .child(Button::new("larger").label("Larger text").on_click(cx.listener(|this, _, w, cx| { this.scale = (this.scale + 25).min(200); w.set_rem_size(px(16. * this.scale as f32 / 100.)); cx.notify(); })))))
             .child(Label::new("Convert chess databases locally • Verify before publishing"))
             .child(div().v_flex().gap_1()
-                .child(div().h_flex().gap_3().items_center().child(Label::new("1. Source")).child(Button::new("source").label("Open source…").disabled(busy).on_click(cx.listener(|this, _, _, cx| {
-                    if let Some(path) = rfd::FileDialog::new().add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file() { this.select(path, cx); }
+                .child(div().h_flex().gap_3().items_center().child(Label::new("1. Source").font_semibold()).child(Button::new("source").label("Open source…").track_focus(&self.source_focus).disabled(busy).on_click(cx.listener(|this, _, window, cx| {
+                    let path = rfd::FileDialog::new().add_filter("Chess databases", &["pgn", "plybyte", "pb"]).pick_file();
+                    this.source_focus.focus(window, cx);
+                    if let Some(path) = path { this.select(path, cx); }
                 }))))
                 .child(Label::new(source_label)).child(Label::new(source_info)))
-            .child(div().flex_1().min_h_0().child(DataTable::new(&self.table).accessibility_label("Source game preview").stripe(true)))
+            .child(div().flex_1().min_h(px(180.)).child(DataTable::new(&self.table).accessibility_label("Source game preview").stripe(true)))
             .child(div().v_flex().gap_1()
-                .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination")).child(Button::new("destination").label("Choose destination…").disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, _, cx| {
+                .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.is_none()).on_click(cx.listener(|this, _, window, cx| {
                     if let Some(i) = &this.inspection {
                         let ext = i.driver.format.other().extension();
-                        if let Some(path) = rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file() {
+                        let path = rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file();
+                        this.destination_focus.focus(window, cx);
+                        if let Some(path) = path {
                             this.destination = Some(path);
                             this.status = match this.preflight() { Ok(_) => "Path preflight passed. Existing files will not be replaced.".into(), Err(e) => format!("Preflight: {e}") };
                             cx.notify();
@@ -340,7 +366,7 @@ impl Render for Workspace {
                     cx.notify();
                 }))))
             .child(details)
-            .child(Label::new("3. Conversion and verification"))
+            .child(Label::new("3. Conversion and verification").font_semibold())
             .child(actions)
             .child(Label::new(self.status.clone()))
             .into_any_element()

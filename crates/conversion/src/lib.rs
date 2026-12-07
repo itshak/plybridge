@@ -3,14 +3,14 @@
 pub use plybyte::Cancel;
 use plybyte::{
     Error as NativeError, GameId, IndexOptions, NativeDatabase, NativeOptions,
-    Result as NativeResult, Start, pgn,
+    Result as NativeResult, pgn,
     records::{PlayableRecord, RecordAttributes},
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File, OpenOptions},
-    io::{BufReader, BufWriter, Write},
+    io::{BufReader, BufWriter, Read, Write},
     path::{Path, PathBuf},
     time::Instant,
 };
@@ -54,6 +54,7 @@ fn native(e: impl std::fmt::Display) -> NativeError {
 #[serde(rename_all = "snake_case")]
 pub enum Format {
     Pgn,
+    #[serde(rename = "plybyte")]
     PlyByte,
 }
 impl Format {
@@ -70,13 +71,58 @@ impl Format {
         }
     }
     pub fn driver(self) -> Driver {
-        Driver { format: self, id: match self { Self::Pgn => "plybyte-pgn", Self::PlyByte => "plybyte-native" }.into(),
-            version: "0.3.0+git.b1cd238".into(), read: true, write: true,
-            limitations: match self {
-                Self::Pgn => vec!["UTF-8 PGN; explicit result required; unknown variants rejected; native-only facts and entity IDs not representable".into(), "Logical content, not original PGN spelling, whitespace or tag order".into()],
-                Self::PlyByte => vec!["Experimental single-file native format; LMDB lock/ownership sidecars may be created on read-only open".into(), "16 GiB default map bound; 120 second native read lease".into()],
-            }}
+        let mut capabilities = vec![
+            Capability::Headers,
+            Capability::Moves,
+            Capability::Comments,
+            Capability::Nags,
+            Capability::NestedVariations,
+            Capability::CustomStarts,
+            Capability::Chess960,
+            Capability::NullMoves,
+        ];
+        let limitations = match self {
+            Self::Pgn => vec![
+                "UTF-8 PGN; explicit result required; unknown variants rejected".into(),
+                "Logical content, not PGN spelling, whitespace, tag order or unknown-value spelling".into(),
+                "Native-only facts and entity IDs are not representable".into(),
+            ],
+            Self::PlyByte => {
+                capabilities.extend([Capability::NativeEntityIds, Capability::NativeRecordFacts]);
+                vec![
+                    "Experimental single-file native format; lock/ownership sidecars may be created on read-only open".into(),
+                    "16 GiB default map bound; 120 second native read lease".into(),
+                ]
+            }
+        };
+        Driver {
+            format: self,
+            id: match self {
+                Self::Pgn => "plybyte-pgn",
+                Self::PlyByte => "plybyte-native",
+            }
+            .into(),
+            version: "0.3.0+git.0a5f594".into(),
+            read: true,
+            write: true,
+            capabilities,
+            limitations,
+        }
     }
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Capability {
+    Headers,
+    Moves,
+    Comments,
+    Nags,
+    NestedVariations,
+    CustomStarts,
+    Chess960,
+    NullMoves,
+    NativeEntityIds,
+    NativeRecordFacts,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Driver {
@@ -85,6 +131,7 @@ pub struct Driver {
     pub version: String,
     pub read: bool,
     pub write: bool,
+    pub capabilities: Vec<Capability>,
     pub limitations: Vec<String>,
 }
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,6 +166,7 @@ pub struct Plan {
     pub source_driver: Driver,
     pub destination_driver: Driver,
     pub policy: Policy,
+    pub warnings: Vec<String>,
 }
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -149,6 +197,9 @@ pub struct Verification {
     pub destination_records: u64,
     pub source_digest: String,
     pub destination_digest: String,
+    pub digest_schema: String,
+    pub policy: Policy,
+    pub permitted_losses: Losses,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -171,8 +222,8 @@ pub struct Receipt {
     pub elapsed_ms: u64,
 }
 
-/// Explicit extensions are a routing hint only; native readers validate contents.
-pub fn detect(path: &Path) -> Result<Format> {
+/// Route a new output path. There is deliberately no content to detect yet.
+pub fn destination_format(path: &Path) -> Result<Format> {
     let ext = path
         .extension()
         .and_then(|s| s.to_str())
@@ -182,11 +233,47 @@ pub fn detect(path: &Path) -> Result<Format> {
     } else if ext.eq_ignore_ascii_case("plybyte") || ext.eq_ignore_ascii_case("pb") {
         Ok(Format::PlyByte)
     } else {
-        Err(fail("Unrecognized extension; select .pgn or .plybyte"))
+        Err(fail(
+            "Select .pgn or .plybyte, or specify the destination format explicitly",
+        ))
     }
 }
+/// Inspect a bounded content prefix. LMDB's magic identifies a native candidate,
+/// not proof that it is PlyByte: the native open validates the format revision,
+/// tables, and record content. Text is a PGN candidate validated by the parser.
+pub fn detect(path: &Path) -> Result<Format> {
+    if !path.metadata()?.is_file() {
+        return Err(fail("Source must be a regular file"));
+    }
+    let mut prefix = Vec::with_capacity(4096);
+    File::open(path)?.take(4096).read_to_end(&mut prefix)?;
+    if prefix.get(24..28) == Some(&[0xde, 0xc0, 0xef, 0xbe]) {
+        return Ok(Format::PlyByte);
+    }
+    if prefix.is_empty() {
+        return destination_format(path).or(Ok(Format::Pgn));
+    }
+    // A UTF-8 character may straddle the bounded read boundary.
+    let utf8 = match std::str::from_utf8(&prefix) {
+        Ok(_) => true,
+        Err(e) => e.error_len().is_none(),
+    };
+    if utf8 && !prefix.iter().any(|b| *b < 32 && !b.is_ascii_whitespace()) {
+        return Ok(Format::Pgn);
+    }
+    // Preserve a useful native reader error for damaged named native files.
+    if destination_format(path).ok() == Some(Format::PlyByte) {
+        return Ok(Format::PlyByte);
+    }
+    Err(fail(
+        "Unrecognized binary or non-UTF-8 source; M1 supports PGN and native PlyByte",
+    ))
+}
 fn open_read(path: &Path) -> NativeResult<NativeDatabase> {
-    NativeDatabase::open_read_only(path, NativeOptions::default())
+    NativeDatabase::open_read_only(
+        &path.canonicalize().map_err(native)?,
+        NativeOptions::default(),
+    )
 }
 fn visit(
     path: &Path,
@@ -208,7 +295,21 @@ fn visit(
         }
         Format::PlyByte => {
             let db = open_read(path)?;
-            let result = db.read(cancel, |s| s.visit(f));
+            let result = db.read(cancel, |s| {
+                let expected = s.count()?;
+                let mut count = 0;
+                s.visit(|record| {
+                    f(record)?;
+                    count += 1;
+                    Ok(())
+                })?;
+                if count != expected {
+                    return Err(NativeError::Corrupt(
+                        "Native snapshot count differs from visited records".into(),
+                    ));
+                }
+                Ok(())
+            });
             db.close();
             result
         }
@@ -326,6 +427,10 @@ pub fn plan(
         source_driver: source_format.driver(),
         destination_driver: destination_format.driver(),
         policy,
+        warnings: vec![
+            "Path preflight only; full content and fidelity are checked while streaming and reopening the staged output.".into(),
+            "Game IDs are source-local; verification compares record order and logical content, not physical IDs or formatting.".into(),
+        ],
     })
 }
 /// Canonical logical digest excludes source-local game IDs, not entity IDs.
@@ -342,12 +447,28 @@ impl Logical {
         }
     }
     fn add(&mut self, r: &PlayableRecord) -> NativeResult<()> {
-        let mut g = r.clone();
-        g.game.header.id = GameId(0);
-        g.game.start = Start::Board96(g.game.start.board()?.to_board96().map_err(native)?.to_vec());
-        let bytes = serde_json::to_vec(&g).map_err(native)?;
-        self.sha.update((bytes.len() as u64).to_le_bytes());
-        self.sha.update(bytes);
+        let mut header = r.game.header.clone();
+        header.id = GameId(0);
+        let board = r.game.start.board()?.to_board96().map_err(native)?;
+        struct HashWriter<'a>(&'a mut Sha256);
+        impl Write for HashWriter<'_> {
+            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+                self.0.update(bytes);
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        // Each compact JSON tuple contains no literal newlines; newline
+        // framing is unambiguous. This is verification only, not a driver
+        // interchange format. The move tree and attributes remain borrowed.
+        serde_json::to_writer(
+            HashWriter(&mut self.sha),
+            &(&header, board.as_slice(), &r.game.line, &r.attributes),
+        )
+        .map_err(native)?;
+        self.sha.update(b"\n");
         self.count += 1;
         Ok(())
     }
@@ -396,7 +517,7 @@ fn project(
     }
     Ok(())
 }
-fn comparison(a: Logical, b: Logical) -> Verification {
+fn comparison(a: Logical, b: Logical, policy: Policy, permitted_losses: Losses) -> Verification {
     let (source_records, source_digest) = a.finish();
     let (destination_records, destination_digest) = b.finish();
     Verification {
@@ -405,6 +526,9 @@ fn comparison(a: Logical, b: Logical) -> Verification {
         destination_records,
         source_digest,
         destination_digest,
+        digest_schema: "plybridge-logical-v1-sha256".into(),
+        policy,
+        permitted_losses,
     }
 }
 pub fn verify(
@@ -415,6 +539,9 @@ pub fn verify(
     policy: Policy,
     cancel: &Cancel,
 ) -> Result<Verification> {
+    if policy != Policy::Strict && destination_format != Format::Pgn {
+        return Err(fail("Entity ID loss consent is only valid for PGN output"));
+    }
     let mut a = Logical::new();
     let mut losses = Losses::default();
     visit(source, source_format, cancel, |mut r| {
@@ -423,7 +550,7 @@ pub fn verify(
     })?;
     let mut b = Logical::new();
     visit(destination, destination_format, cancel, |r| b.add(&r))?;
-    Ok(comparison(a, b))
+    Ok(comparison(a, b, policy, losses))
 }
 pub fn execute(plan: Plan, cancel: &Cancel, mut progress: impl FnMut(Progress)) -> Receipt {
     let start = Instant::now();
@@ -439,6 +566,7 @@ pub fn execute(plan: Plan, cancel: &Cancel, mut progress: impl FnMut(Progress)) 
         staging_residue: None,
         elapsed_ms: 0,
     };
+    receipt.warnings.extend(receipt.plan.warnings.clone());
     let result = execute_inner(&mut receipt, cancel, &mut progress);
     match result {
         Ok(()) => receipt.outcome = Outcome::Completed,
@@ -553,7 +681,7 @@ fn execute_inner(
             });
             Ok(())
         })?;
-        let v = comparison(a, b);
+        let v = comparison(a, b, p.policy, receipt.losses.clone());
         let equal = v.equal;
         receipt.verification = Some(v);
         if !equal {
@@ -584,9 +712,16 @@ fn execute_inner(
     result
 }
 pub fn export_receipt(path: &Path, receipt: &Receipt) -> Result<()> {
-    let mut out = OpenOptions::new().write(true).create_new(true).open(path)?;
+    absent(path)?;
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut out = tempfile::NamedTempFile::new_in(parent)?;
     serde_json::to_writer_pretty(&mut out, receipt).map_err(|e| fail(e.to_string()))?;
     out.write_all(b"\n")?;
-    out.sync_all()?;
+    out.as_file().sync_all()?;
+    out.persist_noclobber(path)
+        .map_err(|e| fail(e.error.to_string()))?;
     Ok(())
 }
