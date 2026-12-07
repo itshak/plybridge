@@ -66,7 +66,7 @@ impl TableDelegate for Games {
 }
 
 enum Finished {
-    Inspection(core::Result<core::Inspection>),
+    Inspection(core::Result<Box<core::Inspection>>),
     Conversion(Box<core::Receipt>),
 }
 #[derive(Default)]
@@ -200,7 +200,8 @@ impl Workspace {
             .stack_size(core::WORKER_STACK_BYTES)
             .spawn(move || {
                 let result = core::detect(&path).and_then(|f| core::inspect(&path, f, 40, &cancel));
-                worker.lock().expect("mailbox").finished = Some(Finished::Inspection(result));
+                worker.lock().expect("mailbox").finished =
+                    Some(Finished::Inspection(result.map(Box::new)));
             });
         if let Err(e) = spawned {
             self.cancel = None;
@@ -304,7 +305,7 @@ impl Workspace {
                                     t.delegate_mut().0 = info.preview.clone();
                                     t.refresh(cx);
                                 });
-                                this.inspection = Some(info);
+                                this.inspection = Some(*info);
                             }
                             Finished::Inspection(Err(e)) => {
                                 this.status = format!("Inspection failed: {e}")

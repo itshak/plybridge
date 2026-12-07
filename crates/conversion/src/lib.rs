@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Local conversion orchestration over native records. No chess model of our own.
-use cbvault::logical::{NativeCatalogue, NativeCoverage};
+use cbvault::logical::NativeCoverage;
+use chessdb::read::{ReadDatabase, RecordCatalogue, RecordStream};
 pub use plybyte::Cancel;
 mod chessbase;
 pub use chessbase::Coverage as ChessBaseCoverage;
@@ -220,7 +221,7 @@ pub struct Progress {
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeSourceCoverage {
-    pub catalogue: NativeCatalogue,
+    pub catalogue: RecordCatalogue,
     pub projection: NativeCoverage,
 }
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -325,6 +326,16 @@ fn open_read(path: &Path) -> NativeResult<NativeDatabase> {
         NativeOptions::default(),
     )
 }
+/// Both native sources use one statically dispatched stream contract;
+/// preserve the exact driver coverage type through the callback.
+fn visit_native<S: RecordStream>(
+    session: &S,
+    mut f: impl FnMut(PlayableRecord, S::Coverage) -> NativeResult<()>,
+) -> std::result::Result<RecordCatalogue, S::Error> {
+    session.stream_records(chessdb::query::Eligibility::GamesAndAnalysis, |r| {
+        f(r.record, r.coverage)
+    })
+}
 fn visit(
     path: &Path,
     format: Format,
@@ -345,15 +356,10 @@ fn visit(
         }
         Format::PlyByte => {
             let db = open_read(path)?;
-            let result = db.read(cancel, |s| {
+            let result = ReadDatabase::read(&db, cancel, |s| {
                 let expected = s.count()?;
-                let mut count = 0;
-                s.visit(|record| {
-                    f(record)?;
-                    count += 1;
-                    Ok(())
-                })?;
-                if count != expected {
+                let catalogue = visit_native(s, |record, _| f(record))?;
+                if catalogue.selected != expected {
                     return Err(NativeError::Corrupt(
                         "Native snapshot count differs from visited records".into(),
                     ));
@@ -370,15 +376,16 @@ fn visit(
                 ));
             }
             let mut projection = NativeCoverage::default();
-            let catalogue = cbvault::logical::stream_playable_records(
-                path,
-                plybyte::records::Eligibility::GamesAndAnalysis,
-                cancel,
-                |r| {
-                    projection.accumulate(&r.coverage);
-                    f(r.record)
-                },
-            )?;
+            let db = cbvault::bridge::Database::open(path)
+                .map_err(cbvault::query::NativeQueryError::from)
+                .map_err(NativeError::from)?;
+            let catalogue = ReadDatabase::read(&db, cancel, |s| {
+                visit_native(s, |record, coverage| {
+                    projection.accumulate(&coverage);
+                    f(record)
+                })
+            })
+            .map_err(NativeError::from)?;
             Ok(Some(NativeSourceCoverage {
                 catalogue,
                 projection,
