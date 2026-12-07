@@ -23,3 +23,21 @@ Apply the same test cases to each candidate. Initial minimal windows can only ex
 Run with keyboard only and real VoiceOver on macOS, NVDA and JAWS on Windows, and Orca on Linux where supported. Separately inspect UIA, AX and AT-SPI roles, names, values, states, actions, focus and events. Record spoken output and reproduction steps. Test packaged binaries before any release. For each result record candidate/version, git SHA, OS/architecture, renderer, display/scaling, AT/version, exact steps, expected vs actual, pass/fail/blocked, trace or artifact. Do not record personal data; use synthetic fixtures.
 
 A failure must be triaged to app, component kit, framework, accessibility bridge or platform. Maintain minimized repro, issue/upstream patch where warranted, and regression test. Unsupported or untested is blocked. No aggregate speed score can outweigh mandatory accessibility gates.
+
+## Automated desktop smoke (Windows)
+Use scripts/windows/desktop-smoke.ps1 in an interactive desktop, serially,
+with the exact CI binary and separate evidence JSON for each reader and
+candidate. This borrows the AllAloud JAWS reference method (FSAPI
+ClearSpeechHistory, CopySpeechHistoryToClipboard, sentinel, foreground
+guard). The script refuses a preexisting running JAWS or NVDA session.
+It launches the selected installed reader, checks UIA control roles/names
+and focus, sends Enter only to the confirmed probe foreground window,
+and checks post-action UIA evidence. JAWS captures actual speech-history
+text for the focus action after a synthetic round-trip check. NVDA debug
+log matches are diagnostic, not authoritative speech assertions.
+A successful window or automation transport is not an accessibility pass.
+Test in an interactive logged-in session, never session 0. Do not install
+or reconfigure readers, modify licenses, or upload unrelated speech.
+Review actual reports and repeat with direct reader navigation before
+marking A01–A15 passed. Use isolated desktops and release artifacts for
+final qualification.

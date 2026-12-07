@@ -60,3 +60,15 @@ Xvfb uses software graphics and checks window discovery and process
 survival only; diagnostic RSS and discovery latency are not comparative
 desktop performance evidence. Missing window discovery may be a
 platform/virtual-display limitation and requires triage.
+
+## Runtime diagnostic, commit 3fcc6f0
+Linux [run 47781862155](https://github.com/itshak/plybridge/actions/runs/47781862155):
+Slint, egui and Tauri built and opened visible Xvfb windows. GPUI failed
+before application code compilation: gpui-pre-macros requires
+trim_prefix_suffix, unavailable on pinned Rust 1.97.1. The prior
+successful stable build used 1.100.1; pin this compiler for all GUI
+candidates. Keep the core compiler gate independent.
+These are single debug virtual-display process-tree RSS samples and
+window discovery times, not matched renderer benchmarks:
+Slint 193752 KiB / 2782 ms, egui 193016 KiB / 1328 ms, Tauri
+452312 KiB / 743 ms. Tauri includes WebKit subprocesses.
