@@ -178,3 +178,24 @@ Linux uses the desktop portal and requires an actual portal session for
 dialog tests. The helper no-overwrite and cancellation unit test passed.
 Full native modal behavior, focus restoration, scaling layout and
 magnification are not marked qualified until measured.
+
+## Engineering decision at the current evidence boundary
+GPUI Kit leads the next qualification stage: the matched macOS initial
+process-tree RSS was lowest, real Windows UIA exposed a focusable
+DataGrid with full named rows, and both Linux AT-SPI and Windows
+keyboard flows passed on the release revision. NVDA debug speech
+dispatch was observed for four named controls. Slint is a strong
+native fallback; egui is a lightweight control with weaker table
+semantics; Tauri is a webview baseline with known accessible text
+mapping issues, now corrected for the Linux seven-action check.
+This is not production adoption: the GPUI chart debug-ID correction,
+full table navigation and speech output, scaling/dialog behavior,
+frame timing and package/licensing still require verification. Do not
+archive the change or merge a production GUI decision yet.
+
+Repeatable macOS startup source: scripts/macos/launch-smoke.swift.
+Repeatable Windows interactive batch: scripts/windows/run-release-batch.ps1.
+The batch is deliberately serial and refuses a new reader run if the
+previous reader remains active. Run using an authorized interactive
+test account and CI artifacts from one commit. It neither installs
+readers nor alters elevation or accessibility permissions.
