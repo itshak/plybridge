@@ -222,10 +222,14 @@ impl Workspace {
             source,
             format,
             destination,
-            format.other().ok_or_else(|| core::Failure {
-                message: "No qualified conversion route for this source.".into(),
-                cancelled: false,
-            })?,
+            if format.is_native_chessbase() {
+                core::destination_format(destination)?
+            } else {
+                format.other().ok_or_else(|| core::Failure {
+                    message: "No qualified conversion route for this source.".into(),
+                    cancelled: false,
+                })?
+            },
             self.policy,
         )
     }
@@ -360,7 +364,15 @@ impl Render for Workspace {
             self.inspection
                 .as_ref()
                 .map_or("Choose a source first".into(), |i| {
-                    let Some(target) = i.driver.format.other().map(core::Format::driver) else {
+                    let Some(target) = (if i.driver.format.is_native_chessbase() {
+                        self.destination
+                            .as_ref()
+                            .and_then(|p| core::destination_format(p).ok())
+                            .or(i.driver.format.other())
+                    } else {
+                        i.driver.format.other()
+                    })
+                    .map(core::Format::driver) else {
                         return "Inspection only — no qualified conversion route".into();
                     };
                     format!(
@@ -370,10 +382,13 @@ impl Render for Workspace {
                         target.version
                     )
                 });
-        let can_loss = self
+        let can_loss = self.inspection.as_ref().is_some_and(|i| {
+            i.driver.format == core::Format::PlyByte || i.driver.format.is_native_chessbase()
+        });
+        let native_source = self
             .inspection
             .as_ref()
-            .is_some_and(|i| i.driver.format == core::Format::PlyByte);
+            .is_some_and(|i| i.driver.format.is_native_chessbase());
         let mut details = div()
             .v_flex()
             .flex_shrink_0()
@@ -416,6 +431,13 @@ impl Render for Workspace {
             }
         }
         if let Some(r) = &self.receipt {
+            if let Some(native) = &r.losses.native_source {
+                let c = &native.catalogue;
+                let p = &native.projection;
+                details=details.child(Label::new(format!("Native projection: {} selected; {} guiding texts, {} inactive, {} nonplayable slots excluded.",c.selected,c.guiding_texts,c.inactive,c.nonplayable)));
+                details=details.child(Label::new(format!("Annotation items: {} read, {} text, {} symbols, {} unrepresented, {} unresolved.",p.source_items,p.text_items,p.symbol_items,p.unrepresented_items,p.unresolved_attachments)));
+                details=details.child(Label::new(format!("Record text relocated: {}; language labels not stored: {}; symbol roles not stored: {}; metadata coverage incomplete: {}.",p.record_text_relocated,p.language_labels_not_stored,p.symbol_roles_not_stored,p.metadata_coverage_incomplete)));
+            }
             for (index, message) in r
                 .errors
                 .iter()
@@ -456,7 +478,9 @@ impl Render for Workspace {
                         self.inspection
                             .as_ref()
                             .is_none_or(|i| !i.driver.format.conversion_available())
-                            || self.destination.is_none(),
+                            || self.destination.is_none()
+                            || (native_source
+                                && self.policy != core::Policy::AllowNativeProjection),
                     )
                     .on_click(cx.listener(|this, _, window, cx| this.start(window, cx))),
             );
@@ -511,7 +535,10 @@ impl Render for Workspace {
                 .child(div().h_flex().gap_3().items_center().child(Label::new("2. Destination").font_semibold()).child(Button::new("destination").label("Choose destination…").track_focus(&self.destination_focus).disabled(busy || self.inspection.as_ref().is_none_or(|i| !i.driver.format.conversion_available())).on_click(cx.listener(|this, _, window, cx| {
                     if let Some(target) = this.inspection.as_ref().and_then(|i| i.driver.format.other()) {
                         let ext = target.extension();
-                        let path = rfd::FileDialog::new().set_title("PlyBridge — Choose destination").set_parent(window).add_filter(ext, &[ext]).set_file_name(format!("converted.{ext}")).save_file();
+                        let native=this.inspection.as_ref().is_some_and(|i|i.driver.format.is_native_chessbase());
+                        let dialog=rfd::FileDialog::new().set_title("PlyBridge — Choose destination").set_parent(window);
+                        let dialog=if native {dialog.add_filter("PlyByte", &["plybyte"]).add_filter("PGN",&["pgn"])}else{dialog.add_filter(ext,&[ext])};
+                        let path=dialog.set_file_name(format!("converted.{ext}")).save_file();
                         this.destination_focus.focus(window, cx);
                         if let Some(path) = path {
                             this.destination = Some(path);
@@ -521,9 +548,16 @@ impl Render for Workspace {
                     }
                 }))))
                 .child(Label::new(dest_label)).child(Label::new(destination_info))
-                .child(Label::new(if self.policy == core::Policy::Strict { "Fidelity: Strict (default; fail on unsupported content)" } else { "Fidelity: Allow removal of native entity IDs only" }))
-                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { "Authorize entity ID loss" } else { "Restore strict policy" }).track_focus(&self.policy_focus).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
-                    this.policy = if this.policy == core::Policy::Strict { core::Policy::DropEntityIds } else { core::Policy::Strict };
+                .child(Label::new(match self.policy {
+                    core::Policy::Strict if native_source => "Fidelity: Strict; native conversion requires explicit projection consent",
+                    core::Policy::Strict => "Fidelity: Strict (default; fail on unsupported content)",
+                    core::Policy::DropEntityIds => "Fidelity: Allow removal of native entity IDs only",
+                    core::Policy::AllowNativeProjection => "Fidelity: Allow playable-record projection; excluded records and omitted native facts are reported",
+                }))
+                .child(div().h_flex().child(Button::new("policy").label(if self.policy == core::Policy::Strict { if native_source {"Authorize native projection"}else{"Authorize entity ID loss"} } else { "Restore strict policy" }).track_focus(&self.policy_focus).disabled(busy || !can_loss).on_click(cx.listener(|this, _, _, cx| {
+                    this.policy = if this.policy == core::Policy::Strict {
+                        if this.inspection.as_ref().is_some_and(|i|i.driver.format.is_native_chessbase()){core::Policy::AllowNativeProjection}else{core::Policy::DropEntityIds}
+                    } else { core::Policy::Strict };
                     cx.notify();
                 })))))
             .child(div().v_flex().flex_shrink_0().gap_2().p_3().rounded_md().border_1().border_color(cx.theme().border)

@@ -1,5 +1,4 @@
-//! Read-only source catalogue. Conversion stays disabled until the upstream
-//! direct logical-record reader establishes complete annotation coverage.
+//! Read-only source catalogue, with native projection routes for unpacked databases.
 use super::{Cancel, Capability, Driver, Format, Inspection, Preview, Result, fail};
 use cbvault::bridge::{Database, GameBuf, Generation, ReadMode, generation_of, stem_of};
 use cbvault_format::{archive::Archive, game::RecordKind};
@@ -48,17 +47,17 @@ pub(super) fn driver(format: Format) -> Driver {
             "cbvault-native"
         }
         .into(),
-        version: "0.5.0".into(),
+        version: "0.5.1+git.e2106f6".into(),
         read: true,
         write: false,
         capabilities: if archive {
             vec![]
         } else {
-            vec![Capability::Headers, Capability::Moves]
+            vec![Capability::Headers, Capability::Moves,Capability::Comments,Capability::Nags,Capability::NestedVariations,Capability::CustomStarts,Capability::Chess960,Capability::NullMoves,Capability::NativeRecordFacts]
         },
         limitations: vec![
-            "Inspection only; neither native conversion route is qualified.".into(),
-            "Native annotation payload coverage and destination fidelity are unknown.".into(),
+            if archive {"Archive inspection only; extraction and conversion are not qualified.".into()}else{"Direct playable-record projection requires explicit loss consent. Native metadata is incomplete; no lossless ChessBase round-trip claim.".into()},
+            "Inspection checks frames, not full logical conversion. Conversion receipts account for unsupported and unresolved annotations.".into(),
             if archive {
                 "Unencrypted archive directory inspection only; no extraction or password handling. Initial inspection capped at 64 MiB.".into()
             } else {
@@ -90,6 +89,7 @@ pub(super) fn inspect(
         chessbase: None,
     };
     let mut coverage = Coverage {
+        conversion_available: format.is_native_chessbase(),
         annotation_payload_coverage: "unknown: no complete native logical annotation traversal"
             .into(),
         ..Default::default()

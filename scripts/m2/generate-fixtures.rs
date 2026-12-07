@@ -25,7 +25,7 @@ fn main() {
     let offset = modern.moves(1, &words);
     let ann = twocbh::annotations(&[(-1, vec![twocbh::text_annotation(true, 1, "Pre-game comment")]), (0, vec![twocbh::symbols_annotation(1, 0, 0)])]);
     let ann_offset = modern.annotations(&ann);
-    modern.annotated_game(offset, ann_offset);
+    modern.annotated_game(offset, ann_offset)[0x18..0x58].fill(0xff);
     modern.deleted_game(offset);
     modern.write_to(&temp);
     copy(&temp, &root.join("modern"));

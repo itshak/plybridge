@@ -70,6 +70,9 @@ enum Command {
         /// Explicitly authorize removal of native entity IDs for PGN output.
         #[arg(long)]
         allow_entity_id_loss: bool,
+        /// Authorize the documented ChessBase playable-record projection and native omissions.
+        #[arg(long, conflicts_with = "allow_entity_id_loss")]
+        allow_native_projection: bool,
         /// Save a versioned receipt to a new file.
         #[arg(long)]
         receipt: Option<PathBuf>,
@@ -84,6 +87,9 @@ enum Command {
         destination_format: Option<OutputFormat>,
         #[arg(long)]
         allow_entity_id_loss: bool,
+        /// Authorize the documented ChessBase playable-record projection and native omissions.
+        #[arg(long, conflicts_with = "allow_entity_id_loss")]
+        allow_native_projection: bool,
     },
 }
 fn format(path: &std::path::Path, hint: Option<FileFormat>) -> core::Result<Format> {
@@ -93,8 +99,10 @@ fn output_format(path: &std::path::Path, hint: Option<OutputFormat>) -> core::Re
     hint.map(Into::into)
         .map_or_else(|| core::destination_format(path), Ok)
 }
-fn policy(allow: bool) -> Policy {
-    if allow {
+fn policy(allow: bool, native: bool) -> Policy {
+    if native {
+        Policy::AllowNativeProjection
+    } else if allow {
         Policy::DropEntityIds
     } else {
         Policy::Strict
@@ -159,6 +167,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
             source_format,
             destination_format,
             allow_entity_id_loss,
+            allow_native_projection,
             receipt,
         } => {
             let plan = core::plan(
@@ -166,7 +175,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 format(&source, source_format)?,
                 &destination,
                 output_format(&destination, destination_format)?,
-                policy(allow_entity_id_loss),
+                policy(allow_entity_id_loss, allow_native_projection),
             )?;
             let mut last = None;
             let result = core::execute(plan, cancel, |p: Progress| {
@@ -188,6 +197,12 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                     result.losses.fields,
                     result.verification.as_ref().is_some_and(|v| v.equal)
                 );
+                if let Some(coverage) = &result.losses.native_source {
+                    println!(
+                        "Native coverage: {}",
+                        serde_json::to_string_pretty(coverage).expect("serialize coverage")
+                    );
+                }
                 for message in result.errors.iter().chain(&result.warnings) {
                     eprintln!("{message}");
                 }
@@ -207,6 +222,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
             source_format,
             destination_format,
             allow_entity_id_loss,
+            allow_native_projection,
         } => {
             let result = core::verify(
                 &source,
@@ -215,7 +231,7 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 destination_format
                     .map(Into::into)
                     .map_or_else(|| core::detect(&destination), Ok)?,
-                policy(allow_entity_id_loss),
+                policy(allow_entity_id_loss, allow_native_projection),
                 cancel,
             )?;
             if args.json {
@@ -227,6 +243,14 @@ fn run(args: Args, cancel: &Cancel) -> core::Result<i32> {
                 println!(
                     "Logical equality: {}; source records: {}; destination records: {}",
                     result.equal, result.source_records, result.destination_records
+                );
+            }
+            if !args.json
+                && let Some(coverage) = &result.permitted_losses.native_source
+            {
+                println!(
+                    "Native coverage: {}",
+                    serde_json::to_string(coverage).unwrap()
                 );
             }
             Ok(if result.equal { 0 } else { 2 })

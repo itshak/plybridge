@@ -9,3 +9,8 @@ exclude = ["labs/gpui", "labs/slint", "labs/egui", "labs/tauri", "labs/native-di
 members = ["crates/conversion", "crates/cli", "crates/desktop"]
 default-members = [".", "crates/conversion", "crates/cli"]
 resolver = "3"
+# Development-only coordinated CBVault candidate, until its registry release.
+[patch.crates-io]
+cbvault = { git = "https://github.com/itshak/cbvault.git", rev = "e2106f6355895f8d6dea5d75c926db8a87d226f1" }
+cbvault-format = { git = "https://github.com/itshak/cbvault.git", rev = "e2106f6355895f8d6dea5d75c926db8a87d226f1" }
+cbvault-chess = { git = "https://github.com/itshak/cbvault.git", rev = "e2106f6355895f8d6dea5d75c926db8a87d226f1" }
