@@ -127,13 +127,13 @@ impl Render for Probe {
                 .v_flex()
                 .gap_2()
                 .child(Label::new("Synthetic chart — not measured"));
-            for (name, value) in CHART {
+            for (index, (name, value)) in CHART.into_iter().enumerate() {
                 panel = panel.child(
                     div()
                         .h_flex()
                         .gap_2()
                         .child(
-                            Label::new(format!("{name}: {value} units")).id(("chart-label", name)),
+                            Label::new(format!("{name}: {value} units")).id(("chart-label", index)),
                         )
                         .child(div().w(px(value as f32 * 2.4)).h(px(16.)).bg(rgb(0x4678ab))),
                 );
