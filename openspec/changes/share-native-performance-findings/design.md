@@ -1,0 +1,8 @@
+# Design
+
+ScidVault measured real scoped event first page 217.188→13.001 µs after one-time handle-level preparation (269.169 µs, 42,272 bytes, 1339 records). Application adapters should reuse immutable native database handles across short read scopes, not reopen/rebuild for each request. Audit existing M2 implementation first. Measure direct canonical ChessDB record streaming, reusable scratch, cancellation, fidelity receipts, native output staging and independent reopen. No PGN intermediary, duplicate game model, unsupported writer or SCID5 capability by implication. Separate preparation, open, transfer and reopen latency and resource usage. Wait for qualified official dependencies.
+
+## Acceptance
+Inspect existing implementation first. Use equivalent operations, independent semantic/error parity, pinned revisions, same runner/compiler, A/A and paired A/B median/p95, allocations/RSS, build versus steady state. Reject credible regressions. Update this WIP with new findings, applicability and disposition; do not mark complete without evidence and owner acceptance.
+
+[ScidVault native performance report, 609d077](https://github.com/forceply/scidvault/blob/609d07720d64ffd145c8c6f5e4ff24432c1eb3d2/docs/qualification/native-performance-refinement.md), [SI5 isolated castling research, adeb387](https://github.com/forceply/scidvault/blob/adeb387f08781adf7584dd795cb3b0532b6caff1/docs/qualification/scid5-disposition.md), [independent conformance 48014570927](https://github.com/forceply/scidvault/actions/runs/48014570927).
