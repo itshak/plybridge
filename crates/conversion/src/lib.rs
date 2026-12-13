@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! Local conversion orchestration over native records. No chess model of our own.
 use cbvault::logical::NativeCoverage;
-use chessdb::read::{ReadDatabase, RecordCatalogue, RecordStream};
+use chessdb::read::{Database as ReadDatabase, RecordCatalogue, RecordStream, VisitError};
 pub use plybyte::Cancel;
 mod chessbase;
 pub use chessbase::Coverage as ChessBaseCoverage;
@@ -331,7 +331,7 @@ fn open_read(path: &Path) -> NativeResult<NativeDatabase> {
 fn visit_native<S: RecordStream>(
     session: &S,
     mut f: impl FnMut(PlayableRecord, S::Coverage) -> NativeResult<()>,
-) -> std::result::Result<RecordCatalogue, S::Error> {
+) -> std::result::Result<RecordCatalogue, VisitError<S::Error, NativeError>> {
     session.stream_records(chessdb::query::Eligibility::GamesAndAnalysis, |r| {
         if r.state != chessdb::lifecycle::RecordState::Active {
             return Err(NativeError::Unsupported(
@@ -363,7 +363,11 @@ fn visit(
             let db = open_read(path)?;
             let result = ReadDatabase::read(&db, cancel, |s| {
                 let expected = s.count()?;
-                let catalogue = visit_native(s, |record, _| f(record))?;
+                let catalogue = visit_native(s, |record, _| f(record)).map_err(|e| match e {
+                    VisitError::Request(e) => e,
+                    VisitError::Driver(e) => e,
+                    VisitError::Visitor(e) => e,
+                })?;
                 if catalogue.selected != expected {
                     return Err(NativeError::Corrupt(
                         "Native snapshot count differs from visited records".into(),
@@ -385,12 +389,18 @@ fn visit(
                 .map_err(cbvault::query::NativeQueryError::from)
                 .map_err(NativeError::from)?;
             let catalogue = ReadDatabase::read(&db, cancel, |s| {
-                visit_native(s, |record, coverage| {
+                let res = visit_native(s, |record, coverage| {
                     projection.accumulate(&coverage);
                     f(record)
-                })
+                });
+                Ok(res)
             })
-            .map_err(NativeError::from)?;
+            .map_err(NativeError::from)?
+            .map_err(|e| match e {
+                VisitError::Request(e) => e,
+                VisitError::Driver(e) => NativeError::from(e),
+                VisitError::Visitor(e) => e,
+            })?;
             Ok(Some(NativeSourceCoverage {
                 catalogue,
                 projection,
@@ -665,7 +675,7 @@ fn project(
             ("source", a.source.is_some()),
             ("additional_metadata", a.additional.is_some()),
             ("structured_eco", a.eco != authored.eco),
-            ("reported_moves", a.moves.is_some()),
+            ("reported_moves", a.additional.as_ref().is_some_and(|m| !m.counts.is_empty())),
             ("round", a.round.is_some()),
             ("subround", a.subround.is_some()),
             ("time_controls", a.time_controls != authored.time_controls),

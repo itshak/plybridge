@@ -42,7 +42,7 @@ fn real_native_roundtrip_and_golden_expectations() {
             g.header.tags.get("CustomTag").map(String::as_str),
             Some("retained")
         );
-        assert_eq!(g.header.white_elo, Some(2100));
+        assert_eq!(g.header.white_elo, chessdb::record::Fact::Value(2100));
         assert_eq!(g.line.initial_comments, ["opening note"]);
         let n = &g.line.moves[0];
         assert_eq!(n.annotation.before, ["before e4"]);

@@ -11,8 +11,9 @@ default-members = [".", "crates/conversion", "crates/cli"]
 resolver = "3"
 # Development-only coordinated CBVault candidate, until its registry release.
 [patch.crates-io]
-cbvault = { git = "https://github.com/itshak/cbvault.git", rev = "4a5c5f964a97558385c9fdf91a99e559b80f6751" }
-cbvault-format = { git = "https://github.com/itshak/cbvault.git", rev = "4a5c5f964a97558385c9fdf91a99e559b80f6751" }
-cbvault-chess = { git = "https://github.com/itshak/cbvault.git", rev = "4a5c5f964a97558385c9fdf91a99e559b80f6751" }
-
-chessdb = { git = "https://github.com/itshak/chessdb.git", rev = "e129543eaa1038871066cfd609203b9af9990a0f" }
+cbvault = { git = "https://github.com/itshak/cbvault.git", rev = "35092e52d84cd56a3a60df6f1793c124e182b746" }
+cbvault-format = { git = "https://github.com/itshak/cbvault.git", rev = "35092e52d84cd56a3a60df6f1793c124e182b746" }
+cbvault-chess = { git = "https://github.com/itshak/cbvault.git", rev = "35092e52d84cd56a3a60df6f1793c124e182b746" }
+chessdb = { git = "https://github.com/forceply/chessdb.git", rev = "a9058b9faaabda1a3e7c02259b38c102ff5fafd1" }
+chessdb-exec = { git = "https://github.com/forceply/chessdb.git", rev = "a9058b9faaabda1a3e7c02259b38c102ff5fafd1" }
+chessdb-conformance = { git = "https://github.com/forceply/chessdb.git", rev = "a9058b9faaabda1a3e7c02259b38c102ff5fafd1" }

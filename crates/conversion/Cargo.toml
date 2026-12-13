@@ -6,10 +6,10 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
-chessdb = { version = "0.2.1", features = ["serde"] }
-plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "3d693fd050100fc1d48f075656c032df98e43b2d", features = ["cbvault"] }
-cbvault = "0.5.1"
-cbvault-format = "0.5.1"
+chessdb = { version = "0.4.0", features = ["serde"] }
+plybyte = { git = "https://github.com/forceply/plybyte.git", rev = "5734d707b3e879151a1775526035d8f30102e21d", features = ["cbvault"] }
+cbvault = "0.6.0"
+cbvault-format = "0.6.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "=0.10.9"
