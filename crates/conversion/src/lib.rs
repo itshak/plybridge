@@ -675,7 +675,10 @@ fn project(
             ("source", a.source.is_some()),
             ("additional_metadata", a.additional.is_some()),
             ("structured_eco", a.eco != authored.eco),
-            ("reported_moves", a.additional.as_ref().is_some_and(|m| !m.counts.is_empty())),
+            (
+                "reported_moves",
+                a.additional.as_ref().is_some_and(|m| !m.counts.is_empty()),
+            ),
             ("round", a.round.is_some()),
             ("subround", a.subround.is_some()),
             ("time_controls", a.time_controls != authored.time_controls),
