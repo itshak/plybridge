@@ -26,8 +26,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     cb = json.loads((a.cbvault/"receipt.json").read_text())
     pb = json.loads((a.plybyte/"report.json").read_text())
-    u.require(cb["source"]=="34f88eb0fb1a2b7d22f0f48669422a52c870cfb5" and cb["registry_only"] and cb["passed"], "CBVault receipt identity")
-    u.require(pb["source_revision"]=="3a10306966e5baf4d34503901be9306c6fffcec6" and pb["archive_builds"] and not pb["publication"], "PlyByte receipt identity")
+    u.require(cb["source"]=="d730ef5563f7206377b0dab7c335e4249f913e22" and cb["registry_only"] and cb["passed"], "CBVault receipt identity")
+    u.require(pb["source_revision"]=="8a22b253db59b605acabfb5eb72b439e7c7f2f09" and pb["strict_staged_registry"] and pb["archive_builds"] and not pb["publication"], "PlyByte receipt identity")
     manifest = {**cb["packages"], **{x["name"]: {"source":pb["source_revision"],"version":pb["version"],"sha256":x["sha256"]} for x in pb["packages"]}}
     expected = {**u.VERSIONS, u.GIGA[0]:u.GIGA[1]}
     del expected["scidvault"]
@@ -45,6 +45,7 @@ def main():
     locks=u.cross_archive_lock_audit(paths,manifest)
     (out/"cross-archive-locks.json").write_text(json.dumps(locks,indent=2)+"\n")
     (out/"archive-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+    u.require(locks["passed"], "coordinated archive lock identities fail")
     source=Path(__file__).resolve().parents[1]/"crates/conversion"
     with tempfile.TemporaryDirectory(prefix="plybridge-registry-diagnostic-") as tmp, u.sparse_registry(entries,paths) as url:
         root=Path(tmp)
@@ -72,7 +73,7 @@ def main():
         (out/"consumer.lock").write_bytes((consumer/"Cargo.lock").read_bytes())
         (out/"consumer-tree.txt").write_text(u.run("cargo","tree","--locked","-e","normal,build",cwd=consumer,env=env,capture=True))
         u.run("cargo","test","--locked","--all-targets",cwd=consumer,env=env)
-    receipt={"status":"DIAGNOSTIC_PASS_NOT_RELEASE_ACCEPTANCE","source":u.run("git","rev-parse","HEAD",cwd=source,capture=True).strip(),"source_test_revision":"3fdd245047e7578f97b9fdf63215ac9cfea4ecf8","registry_only_consumer":True,"conversion_tests":True,"archived_lock_mismatches":len(locks["mismatches"]),"missing_scidvault":True,"final_rehearsal":False,"publication":False}
+    receipt={"status":"STRICT_CONVERSION_PROOF_PASS","source":u.run("git","rev-parse","HEAD",cwd=source,capture=True).strip(),"source_test_revision":"3fdd245047e7578f97b9fdf63215ac9cfea4ecf8","registry_only_consumer":True,"conversion_tests":True,"archived_lock_mismatches":len(locks["mismatches"]),"missing_scidvault":True,"strict_conversion_rehearsal":True,"product_release_acceptance":False,"publication":False}
     (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     print(receipt)
 if __name__=="__main__":
