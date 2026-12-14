@@ -26,8 +26,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     cb = json.loads((a.cbvault/"receipt.json").read_text())
     pb = json.loads((a.plybyte/"report.json").read_text())
-    u.require(cb["source"]=="d730ef5563f7206377b0dab7c335e4249f913e22" and cb["registry_only"] and cb["passed"], "CBVault receipt identity")
-    u.require(pb["source_revision"]=="8a22b253db59b605acabfb5eb72b439e7c7f2f09" and pb["strict_staged_registry"] and pb["archive_builds"] and not pb["publication"], "PlyByte receipt identity")
+    u.require(cb["source"]=="53db757c37c918bf07bf147ea8cd08dd3519a87b" and cb["registry_only"] and cb["passed"], "CBVault receipt identity")
+    u.require(pb["source_revision"]=="a2e924631f4fe0a6c4752b84762916b9a9f90cd3" and pb["strict_staged_registry"] and pb["archive_builds"] and not pb["publication"], "PlyByte receipt identity")
     manifest = {**cb["packages"], **{x["name"]: {"source":pb["source_revision"],"version":pb["version"],"sha256":x["sha256"]} for x in pb["packages"]}}
     expected = {**u.VERSIONS, u.GIGA[0]:u.GIGA[1]}
     del expected["scidvault"]

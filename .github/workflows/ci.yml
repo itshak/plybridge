@@ -20,8 +20,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh run download 49175792576 -R itshak/cbvault -n staged-cbvault-060-archives -D "$RUNNER_TEMP/cbvault"
-          gh run download 49176080945 -R forceply/plybyte -n direct-linux-x64 -D "$RUNNER_TEMP/plybyte"
+          gh run download 49181344255 -R itshak/cbvault -n staged-cbvault-060-archives -D "$RUNNER_TEMP/cbvault"
+          gh run download 49182723973 -R forceply/plybyte -n direct-linux-x64 -D "$RUNNER_TEMP/plybyte"
       - name: Registry-only external conversion (strict archive locks)
         run: python3 ci/registry-conversion-diagnostic.py --cbvault "$RUNNER_TEMP/cbvault" --plybyte "$RUNNER_TEMP/plybyte" --evidence "$RUNNER_TEMP/diagnostic"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
